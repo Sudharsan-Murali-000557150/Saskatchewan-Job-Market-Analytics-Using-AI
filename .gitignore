@@ -8,3 +8,6 @@ profiling_output/
 .vscode/
 sk_jobs*.json
 *.gguf
+*.zip
+*.safetensors
+lora_sk_jobs/
