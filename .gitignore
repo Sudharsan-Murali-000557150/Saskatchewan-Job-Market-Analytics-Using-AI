@@ -11,3 +11,6 @@ sk_jobs*.json
 *.zip
 *.safetensors
 lora_sk_jobs/
+
+# Scraper output from local runs (MongoDB holds the history)
+sk-jobs-pipeline/data/

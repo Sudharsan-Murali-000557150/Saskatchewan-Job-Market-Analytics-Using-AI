@@ -1,10 +1,19 @@
+# Scraper + MongoDB (also installed by the daily GitHub Action)
 pandas>=2.2
 requests>=2.32
 beautifulsoup4>=4.12
 pypdf>=4.0
 pymongo>=4.8
+python-dotenv>=1.0      # reads MONGODB_URI from a .env file for local runs
+
+# Notebooks (profiling, NLP, EDA)
 numpy>=1.26
 matplotlib>=3.8
-jinja2>=3.1
+jinja2>=3.1             # pandas table styling in the EDA notebook
 ipykernel>=6.29
-nbconvert>=7.16 
+nbconvert>=7.16
+
+# Local model (Models/test_model.py talks to Ollama)
+ollama>=0.4
+
+# Fine-tuning runs on Google Colab (unsloth, trl, datasets), so it is not installed here.
