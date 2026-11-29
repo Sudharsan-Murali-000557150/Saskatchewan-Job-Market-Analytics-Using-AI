@@ -1,0 +1,144 @@
+# Saskatchewan Job Market Analytics Using AI
+
+PROJ 613 capstone, Saskatchewan Polytechnic. Every morning, a scraper collects job postings from nine Saskatchewan public-sector career sites and stores them in MongoDB Atlas, along with a full history of when each posting opened and closed. Notebooks then profile the data, extract skills and requirements, and explore the job market. A fine-tuned Qwen 2.5 3B model turns a posting into structured requirements, as the first step towards matching resumes to jobs.
+
+```
+Career sites ──► Scraper (GitHub Actions, daily) ──► MongoDB Atlas: sk_jobs
+                                                        │
+              Profiling + NLP notebooks ◄───────────────┘
+                        │
+                        ▼
+              MongoDB Atlas: sk_jobs_nlp ──► EDA notebook
+                        │
+                        ▼
+              Fine-tuning on Colab (QLoRA) ──► GGUF ──► Ollama on a laptop
+```
+
+## Sources
+
+| Source | Platform |
+|---|---|
+| Government of Saskatchewan | Oracle HCM |
+| Saskatchewan Health Authority (SHA) | Oracle HCM |
+| SaskPower | SAP SuccessFactors |
+| SaskTel | SAP SuccessFactors |
+| SaskEnergy | Workday |
+| SGI / SGI CANADA | Workday |
+| SaskWater | WordPress + PDF postings |
+| Saskatchewan Liquor and Gaming Authority | ApplyToJob (JazzHR) |
+| Lotteries and Gaming Saskatchewan | Careers page + PDF postings |
+
+Only each employer's public careers page is configured. API hosts, job boards and posting links are discovered at run time. SHA accounts for about 90% of all postings, so analyses and the model training data control for that imbalance.
+
+## Repository layout
+
+```
+.github/workflows/daily-scrape.yml   daily scrape at 5:47 AM Saskatchewan time
+Docs/                                logic flowcharts: scraper, MongoDB, NLP
+export_postings.py                   dump every MongoDB collection to local JSON
+sk-jobs-pipeline/
+  sk_jobs_scraper.py                 the scraper (all nine sources)
+  mongo_store.py                     MongoDB writes: upserts, closures, change log, run log
+  sk_jobs_profiling.ipynb            data profile, city review, quality flags, job families, reposts
+  job_postings_nlp_1_skills.ipynb    text cleaning and skill / education / experience extraction
+  eda_analysis_clean.ipynb           exploratory analysis and charts
+  Models/
+    Model_Training_and_Finetuning.ipynb   QLoRA fine-tuning and evaluation (runs on Colab)
+    ModelFile                         Ollama model definition
+    test_model.py                     run the local model on a posting
+    posting.txt                       sample posting for test_model.py
+  requirements.txt
+```
+
+## How it runs
+
+The GitHub Action runs `sk_jobs_scraper.py` every day. You can also start it from the **Actions** tab with **Run workflow**, and optionally cap the postings per source for a quick test. When the repository secret `MONGODB_URI` is set, each run:
+
+- upserts every listed posting into `sk_jobs.postings`, keyed on `Record_ID`, with `first_seen` and `last_seen` dates;
+- marks postings that have disappeared from their site as `closed`, unless the crawl looks partial;
+- logs changes to salary, closing date and other tracked fields in `posting_changes`, and a run summary in `runs`;
+- uploads that day's CSVs as a run artifact, kept for 14 days. CSVs are no longer committed to the repo.
+
+Test runs (`--max-jobs`) write to `sk_jobs_test`, so they never touch the real data. See [Docs/mongodb_logic.md](Docs/mongodb_logic.md) for the details.
+
+### MongoDB databases
+
+| Database | Collections | Written by |
+|---|---|---|
+| `sk_jobs` | `postings`, `raw_postings`, `posting_changes`, `runs` | scraper (daily) |
+| `sk_jobs_nlp` | `posting_features`, `skill_taxonomy`, `skill_counts`, `nlp_runs` | NLP notebook |
+| `sk_jobs_nlp` | `profile_*` (job families, quality flags, reposts, ...) | profiling notebook |
+
+## Run locally
+
+```bash
+cd sk-jobs-pipeline
+pip install -r requirements.txt
+```
+
+Set your Atlas connection string as an environment variable in the terminal you run things from (or before starting Jupyter or VS Code):
+
+```bash
+export MONGODB_URI="mongodb+srv://..."        # macOS / Linux
+$env:MONGODB_URI="mongodb+srv://..."          # Windows PowerShell
+```
+
+`export_postings.py` and the EDA notebook can also read it from a gitignored `.env` file (`MONGODB_URI=mongodb+srv://...`). The profiling and NLP notebooks ask for it in a hidden prompt if it isn't set.
+
+Then:
+
+```bash
+python sk_jobs_scraper.py --max-jobs 20            # quick test, writes to sk_jobs_test
+python sk_jobs_scraper.py --sources sgi slga       # selected sources only
+python sk_jobs_scraper.py                          # full crawl
+```
+
+Each run also writes that day's raw, clean and master CSVs to `data/` (gitignored). Without `MONGODB_URI`, the open/closed history is kept in CSVs there too.
+
+### Notebooks
+
+Run them in this order. Each one reads from MongoDB when `MONGODB_URI` is set.
+
+1. `sk_jobs_profiling.ipynb`: writes the `profile_*` tables to `sk_jobs_nlp`
+2. `job_postings_nlp_1_skills.ipynb`: writes `posting_features` and the skill tables to `sk_jobs_nlp`
+3. `eda_analysis_clean.ipynb`: reads `sk_jobs.postings` (falls back to CSVs in `data/` if `MONGODB_URI` is not set)
+
+## The model
+
+`Models/Model_Training_and_Finetuning.ipynb` fine-tunes `Qwen2.5-3B-Instruct` with QLoRA (Unsloth) on a free Colab T4 GPU. The Atlas connection string goes in Colab Secrets as `MONGO_URI`. Given a posting, the model returns JSON: skills, certifications, education and experience. To keep it from favouring healthcare, training is capped at 250 examples per job field, and results are reported per field.
+
+First version (`model-v1`), measured on held-out postings:
+
+| Measure | Base Qwen 2.5 3B | Fine-tuned |
+|---|---|---|
+| Valid JSON | 0.93 | 1.00 |
+| Skills F1 | 0.26 | 0.85 |
+| Experience level | 0.60 | 0.93 |
+| Education | 0.03 | 0.90 |
+
+These scores measure agreement with the NLP notebook's rule-based labels, not a human-checked answer key.
+
+### Run the model locally
+
+The model files are too large for Git, so they are attached to a GitHub Release:
+
+1. Download `Qwen2.5-3B-Instruct.Q4_K_M.gguf` (about 1.8 GB) from [Releases → model-v1](https://github.com/Sudharsan-Murali-000557150/Saskatchewan-Job-Market-Analytics-Using-AI/releases/tag/model-v1) into `sk-jobs-pipeline/Models/`. Despite the name, this is the fine-tuned model: Unsloth names the export after the base model.
+2. Install [Ollama](https://ollama.com), then:
+
+```bash
+cd sk-jobs-pipeline/Models
+ollama create sk-jobs-qwen -f ModelFile
+python test_model.py posting.txt
+```
+
+`lora_sk_jobs.zip` in the same release holds just the LoRA adapter, for further training or re-exporting.
+
+## Roadmap
+
+- [x] Daily scrape of nine sources into MongoDB Atlas
+- [x] Profiling, skill extraction and EDA
+- [x] Fine-tuned local LLM with a per-field bias check
+- [ ] Compare the fine-tuned model with an online LLM on the same held-out postings
+- [ ] Resume-to-job matcher
+- [ ] Dashboard
+- [ ] Run profiling and NLP automatically after each scrape
