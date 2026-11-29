@@ -44,6 +44,7 @@ sk-jobs-pipeline/
   eda_analysis_clean.ipynb           exploratory analysis and charts
   Models/
     Model_Training_and_Finetuning.ipynb   QLoRA fine-tuning and evaluation (runs on Colab)
+    Model_Comparison.ipynb            fine-tuned vs base Qwen vs Gemini 3.8 Flash vs Claude Sonnet 5.5 (Colab)
     ModelFile                         Ollama model definition
     test_model.py                     run the local model on a posting
     posting.txt                       sample posting for test_model.py
@@ -117,6 +118,8 @@ First version (`model-v1`), measured on held-out postings:
 | Education | 0.03 | 0.90 |
 
 These scores measure agreement with the NLP notebook's rule-based labels, not a human-checked answer key.
+
+`Models/Model_Comparison.ipynb` scores the fine-tuned model, the base model, Gemini 3.8 Flash and Claude Sonnet 5.5 on the same held-out postings, leaving out test postings that have a near-identical twin in the training data. Results are saved to `sk_jobs_nlp.model_evals` and `model_eval_runs`.
 
 ### Run the model locally
 
