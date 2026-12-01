@@ -119,7 +119,7 @@ First version (`model-v1`), measured on held-out postings:
 
 These scores measure agreement with the NLP notebook's rule-based labels, not a human-checked answer key.
 
-`Models/Model_Comparison.ipynb` trains **model-v2** with the same recipe, on a split that can always be rebuilt: postings are sorted by `Record_ID`, near-identical postings are kept on the same side, and every posting's train/test label is saved to `sk_jobs_nlp.model_splits`. (model-v1's test set can't be recovered, because its split depended on the order MongoDB returned postings in.) It then scores model-v2, the base model, Gemini 3.8 Flash and Claude Sonnet 5.5 on the same held-out postings and saves the results to `sk_jobs_nlp.model_evals` and `model_eval_runs`.
+`Models/Model_Comparison.ipynb` trains **model-v2** with the same recipe, on a split that can always be rebuilt: postings are sorted by `Record_ID`, near-identical postings are kept on the same side, and every posting's train/test label is saved to `sk_jobs_nlp.model_splits`. (model-v1's test set can't be recovered, because its split depended on the order MongoDB returned postings in.) It then scores model-v2, the base model, Gemini 4 Hydrogen and Claude Sonnet 5.5 on the same held-out postings and saves the results to `sk_jobs_nlp.model_evals` and `model_eval_runs`.
 
 ### Run the model locally
 
