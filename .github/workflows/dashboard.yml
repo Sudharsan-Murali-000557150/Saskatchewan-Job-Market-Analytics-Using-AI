@@ -1,0 +1,68 @@
+name: Dashboard
+
+# Rebuilds the dashboard's data from MongoDB and publishes it to GitHub Pages:
+# after every successful daily scrape, whenever the dashboard code changes, or by hand.
+on:
+  workflow_run:
+    workflows: ["Daily job scrape"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "sk-jobs-pipeline/sk_analytics.py"
+      - ".github/workflows/dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write        # publish to GitHub Pages
+  id-token: write     # required by deploy-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Skip when the scrape that triggered this failed; the page keeps yesterday's data.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}   # same secret the scraper uses; never written to the page
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install "pandas>=2.2" "pymongo>=4.8"
+
+      - name: Build data files from MongoDB
+        run: python dashboard/build_data.py --out site/data
+
+      - name: Assemble site
+        run: |
+          cp dashboard/index.html dashboard/styles.css dashboard/app.js site/
+          touch site/.nojekyll
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

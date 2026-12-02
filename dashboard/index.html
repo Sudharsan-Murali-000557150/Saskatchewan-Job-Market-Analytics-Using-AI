@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saskatchewan Public-Sector Job Market</title>
+  <meta name="description" content="Daily-updated dashboard of Saskatchewan public-sector job postings: openings, pay, skills and the capstone's job-requirements model.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%222%22 y=%228%22 width=%223%22 height=%226%22 rx=%221%22 fill=%22%23257de0%22/%3E%3Crect x=%226.5%22 y=%224%22 width=%223%22 height=%2210%22 rx=%221%22 fill=%22%23257de0%22/%3E%3Crect x=%2211%22 y=%222%22 width=%223%22 height=%2212%22 rx=%221%22 fill=%22%23257de0%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="viz-root">
+    <header class="page-header">
+      <div>
+        <h1>Saskatchewan Public-Sector Job Market</h1>
+        <p class="lede">Job postings from nine Saskatchewan public employers, collected every morning.
+          <span id="updated" class="muted"></span></p>
+      </div>
+      <a class="repo-link" href="https://github.com/Sudharsan-Murali-000557150/Saskatchewan-Job-Market-Analytics-Using-AI">Project on GitHub</a>
+    </header>
+
+    <div id="load-error" class="notice" hidden></div>
+
+    <section class="filters" aria-label="Filters">
+      <label>Employer
+        <select id="f-employer"><option value="">All employers</option></select>
+      </label>
+      <label>Job field
+        <select id="f-field"><option value="">All fields</option></select>
+      </label>
+      <label>Period
+        <select id="f-period">
+          <option value="30">Last 30 days</option>
+          <option value="90" selected>Last 90 days</option>
+          <option value="all">Since tracking began</option>
+        </select>
+      </label>
+      <span id="filter-note" class="muted small"></span>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Headline numbers"></section>
+
+    <h2>Openings over time</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Open postings each day</h3>
+        <p class="sub" id="trend-sub"></p>
+        <div class="chart" id="c-open-trend"></div>
+        <details class="data"><summary>Show data</summary><div id="t-open-trend"></div></details>
+      </article>
+      <article class="card">
+        <h3>New and closed postings per week</h3>
+        <p class="sub">A posting counts as closed on the day it disappears from its employer's site.</p>
+        <div class="chart" id="c-flow"></div>
+        <details class="data"><summary>Show data</summary><div id="t-flow"></div></details>
+      </article>
+    </div>
+
+    <h2>Where the openings are <span class="h-note">currently open postings</span></h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>By employer</h3>
+        <p class="sub" id="employer-sub"></p>
+        <div class="bars" id="c-employer"></div>
+        <details class="data"><summary>Show data</summary><div id="t-employer"></div></details>
+      </article>
+      <article class="card">
+        <h3>By job field</h3>
+        <p class="sub">Assigned from the job title, then the employer's category.</p>
+        <div class="bars" id="c-field"></div>
+        <details class="data"><summary>Show data</summary><div id="t-field"></div></details>
+      </article>
+      <article class="card">
+        <h3>Top cities</h3>
+        <p class="sub" id="city-sub"></p>
+        <div class="bars" id="c-city"></div>
+        <details class="data"><summary>Show data</summary><div id="t-city"></div></details>
+      </article>
+      <article class="card">
+        <h3>Employment type</h3>
+        <p class="sub">As stated on the posting.</p>
+        <div class="bars" id="c-type"></div>
+        <details class="data"><summary>Show data</summary><div id="t-type"></div></details>
+      </article>
+    </div>
+
+    <h2>Pay <span class="h-note">currently open postings with a stated salary</span></h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Hourly pay by job field</h3>
+        <p class="sub">Dot = median, bar = middle 50% of postings. Monthly and annual pay converted at 2,080 hours a year.</p>
+        <div class="ranges" id="c-pay-field"></div>
+        <details class="data"><summary>Show data</summary><div id="t-pay-field"></div></details>
+      </article>
+      <article class="card">
+        <h3>Hourly pay by employer</h3>
+        <p class="sub">Same measure, grouped by employer.</p>
+        <div class="ranges" id="c-pay-employer"></div>
+        <details class="data"><summary>Show data</summary><div id="t-pay-employer"></div></details>
+      </article>
+    </div>
+
+    <h2>How long postings stay up</h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Median days a posting stayed listed, by employer</h3>
+        <p class="sub" id="days-sub"></p>
+        <div class="bars" id="c-days"></div>
+        <details class="data"><summary>Show data</summary><div id="t-days"></div></details>
+      </article>
+      <article class="card">
+        <h3>Open postings closing soon</h3>
+        <p class="sub">By the closing date on the posting. Many SHA postings have none and stay open until filled.</p>
+        <div class="bars" id="c-closing"></div>
+        <details class="data"><summary>Show data</summary><div id="t-closing"></div></details>
+      </article>
+    </div>
+
+    <h2>Skills employers ask for <span class="h-note" id="skills-note"></span></h2>
+    <div class="grid three">
+      <article class="card">
+        <h3>Top skills</h3>
+        <p class="sub">Share of postings that mention each skill.</p>
+        <div class="bars" id="c-skills"></div>
+        <details class="data"><summary>Show data</summary><div id="t-skills"></div></details>
+      </article>
+      <article class="card">
+        <h3>Top certifications</h3>
+        <p class="sub">Share of postings that ask for each one.</p>
+        <div class="bars" id="c-certs"></div>
+        <details class="data"><summary>Show data</summary><div id="t-certs"></div></details>
+      </article>
+      <article class="card">
+        <h3>Education required</h3>
+        <p class="sub">Highest level the posting requires, where it states one.</p>
+        <div class="bars" id="c-edu"></div>
+        <details class="data"><summary>Show data</summary><div id="t-edu"></div></details>
+      </article>
+    </div>
+
+    <h2>The requirements model <span class="h-note">not affected by the filters</span></h2>
+    <div class="grid two">
+      <article class="card">
+        <h3>Accuracy on held-out postings</h3>
+        <p class="sub" id="model-sub"></p>
+        <div id="c-model"></div>
+      </article>
+      <article class="card">
+        <h3>Skills F1 by job field</h3>
+        <p class="sub">A similar score across fields means the model doesn't favour healthcare postings.</p>
+        <div id="legend-model-field" class="legend"></div>
+        <div class="dots" id="c-model-field"></div>
+        <details class="data"><summary>Show data</summary><div id="t-model-field"></div></details>
+      </article>
+    </div>
+
+    <h2>Open postings</h2>
+    <article class="card wide">
+      <div class="table-tools">
+        <input id="search" type="search" placeholder="Search job titles, employers, cities" aria-label="Search open postings">
+        <span id="table-count" class="muted small"></span>
+      </div>
+      <div class="table-wrap" id="postings-table"></div>
+      <div class="pager">
+        <button type="button" id="prev">Previous</button>
+        <span id="page-info" class="muted small"></span>
+        <button type="button" id="next">Next</button>
+      </div>
+    </article>
+
+    <footer class="page-footer muted small">
+      <p>Data: public career sites of the Government of Saskatchewan, Saskatchewan Health Authority, SaskPower, SaskTel,
+        SaskEnergy, SGI, SaskWater, SLGA and Lotteries and Gaming Saskatchewan. Skills and requirements are extracted
+        with rule-based NLP; scores in the model section measure agreement with those rules.</p>
+      <p>PROJ 613 capstone, Saskatchewan Polytechnic. <span id="built"></span></p>
+    </footer>
+  </div>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
