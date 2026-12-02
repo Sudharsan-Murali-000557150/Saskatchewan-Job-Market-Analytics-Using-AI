@@ -14,6 +14,8 @@ Career sites ──► Scraper (GitHub Actions, daily) ──► MongoDB Atlas: 
               Fine-tuning on Colab (QLoRA) ──► GGUF ──► Ollama on a laptop
 ```
 
+**Live dashboard:** https://sudharsan-murali-000557150.github.io/Saskatchewan-Job-Market-Analytics-Using-AI/
+
 ## Sources
 
 | Source | Platform |
@@ -34,10 +36,13 @@ Only each employer's public careers page is configured. API hosts, job boards an
 
 ```
 .github/workflows/daily-scrape.yml   daily scrape at 5:47 AM Saskatchewan time
+.github/workflows/dashboard.yml      rebuilds and publishes the dashboard after each scrape
+dashboard/                           the GitHub Pages dashboard (static HTML/CSS/JS + build_data.py)
 Docs/                                logic flowcharts: scraper, MongoDB, NLP
 export_postings.py                   dump every MongoDB collection to local JSON
 sk-jobs-pipeline/
   sk_jobs_scraper.py                 the scraper (all nine sources)
+  sk_analytics.py                    shared rules: job field from title/category, hourly-equivalent pay
   mongo_store.py                     MongoDB writes: upserts, closures, change log, run log
   sk_jobs_profiling.ipynb            data profile, city review, quality flags, job families, reposts
   job_postings_nlp_1_skills.ipynb    text cleaning and skill / education / experience extraction
@@ -103,6 +108,21 @@ Run them in this order. Each one reads from MongoDB when `MONGODB_URI` is set.
 2. `job_postings_nlp_1_skills.ipynb`: writes `posting_features` and the skill tables to `sk_jobs_nlp`
 3. `eda_analysis_clean.ipynb`: reads `sk_jobs.postings` (falls back to CSVs in `data/` if `MONGODB_URI` is not set)
 
+## Dashboard
+
+[https://sudharsan-murali-000557150.github.io/Saskatchewan-Job-Market-Analytics-Using-AI/](https://sudharsan-murali-000557150.github.io/Saskatchewan-Job-Market-Analytics-Using-AI/) shows open postings over time, new vs closed per week, openings by employer, field, city and employment type, pay by field and employer, how long postings stay listed, the skills and certifications employers ask for, the model results, and a searchable table of open postings. Filters for employer, job field and period apply to every chart.
+
+GitHub Pages only serves static files, so the page never talks to MongoDB. After each successful daily scrape, `.github/workflows/dashboard.yml` runs `dashboard/build_data.py` with the `MONGODB_URI` secret, writes small JSON files (public posting fields and summaries only) and publishes them with the page.
+
+To preview locally:
+
+```bash
+python dashboard/build_data.py --out dashboard/data      # needs MONGODB_URI
+python -m http.server -d dashboard 8000                  # then open http://localhost:8000
+```
+
+Skills come from `sk_jobs_nlp.posting_features`, so they reflect the last time the NLP notebook ran; the page shows that snapshot date.
+
 ## The model
 
 `Models/Model_Training_and_Finetuning.ipynb` fine-tunes `Qwen2.5-3B-Instruct` with QLoRA (Unsloth) on a free Colab T4 GPU. The Atlas connection string goes in Colab Secrets as `MONGO_URI`. Given a posting, the model returns JSON: skills, certifications, education and experience. To keep it from favouring healthcare, training is capped at 250 examples per job field, and results are reported per field.
@@ -140,5 +160,5 @@ python test_model.py posting.txt
 - [x] Fine-tuned local LLM with a per-field bias check
 - [ ] Compare the fine-tuned model with an online LLM on the same held-out postings
 - [ ] Resume-to-job matcher
-- [ ] Dashboard
+- [x] Dashboard (GitHub Pages)
 - [ ] Run profiling and NLP automatically after each scrape

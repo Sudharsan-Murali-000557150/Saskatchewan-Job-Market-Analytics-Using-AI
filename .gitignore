@@ -14,3 +14,6 @@ lora_sk_jobs/
 
 # Scraper output from local runs (MongoDB holds the history)
 sk-jobs-pipeline/data/
+
+# Dashboard data built locally (published by the Dashboard workflow instead)
+dashboard/data/
