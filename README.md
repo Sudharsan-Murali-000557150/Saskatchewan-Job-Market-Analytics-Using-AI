@@ -153,6 +153,25 @@ python test_model.py posting.txt
 
 `lora_sk_jobs.zip` in the same release holds just the LoRA adapter, for further training or re-exporting.
 
+## Resume matcher (in progress)
+
+`sk-jobs-pipeline/matcher/` holds the resume-to-posting matcher and its evaluation. Plan and labeling guide: [Docs/labeling_guide.md](Docs/labeling_guide.md).
+
+The matcher currently uses a TF-IDF baseline. It can rebalance scores within each job family and cap results per employer, to counter the Health Authority share. Labels and results are not in the repo yet.
+
+Run from `sk-jobs-pipeline/`:
+
+```bash
+pip install -r requirements.txt
+python matcher/generate_resumes.py                          # 84 synthetic resumes -> data/resumes/ (fictional, seeded)
+python matcher/export_matcher_postings.py                   # open postings from sk_jobs.postings -> data/postings.jsonl (needs MONGODB_URI)
+python matcher/make_pairs.py data/resumes data/postings.jsonl data/pairs.csv 20   # candidate pairs for labeling
+python matcher/matcher.py data/resumes/R001.txt data/postings.jsonl 10 --balance  # rank postings for one resume
+python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --balance  # score against adjudicated labels
+```
+
+`labels.csv` columns: `resume_id, posting_id, score` (0–3). Keep `data/resumes/metadata.csv` away from raters.
+
 ## Roadmap
 
 - [x] Daily scrape of nine sources into MongoDB Atlas

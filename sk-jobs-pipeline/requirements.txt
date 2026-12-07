@@ -16,4 +16,7 @@ nbconvert>=7.16
 # Local model (Models/test_model.py talks to Ollama)
 ollama>=0.4
 
+# Resume matcher (matcher/): TF-IDF baseline and evaluation
+scikit-learn>=1.4
+
 # Fine-tuning runs on Google Colab (unsloth, trl, datasets), so it is not installed here.
