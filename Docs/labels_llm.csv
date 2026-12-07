@@ -1,0 +1,301 @@
+resume_id,posting_id,score,pair_id,rater,reason
+R002,SHA_146996,3,P00021,llm_assistant,LPN posting; resume is LPN with CLPNS-eligible role
+R002,SHA_147139,1,P00022,llm_assistant,RN posting requires BScN; resume is LPN
+R002,SHA_137507,3,P00023,llm_assistant,LPN posting matches
+R002,SHA_146953,3,P00024,llm_assistant,LPN posting matches
+R002,SHA_133897,3,P00025,llm_assistant,LPN posting matches
+R002,SHA_121170,3,P00026,llm_assistant,LPN posting matches
+R002,SHA_82700,3,P00027,llm_assistant,LPN posting matches
+R002,SHA_127263,3,P00028,llm_assistant,LPN posting matches
+R002,SHA_130126,3,P00029,llm_assistant,LPN posting matches
+R002,SHA_117590,3,P00030,llm_assistant,LPN posting matches
+R007,SHA_146749,2,P00121,llm_assistant,RN posting; RN title but no BScN/nursing diploma on resume
+R007,SHA_146021,2,P00122,llm_assistant,RN posting; no BScN/nursing diploma on resume
+R007,SHA_146745,2,P00123,llm_assistant,RN posting; no BScN/nursing diploma on resume
+R007,SHA_146709,2,P00124,llm_assistant,RN posting; no BScN/nursing diploma on resume
+R007,SHA_146712,2,P00125,llm_assistant,RN posting; no BScN/nursing diploma on resume
+R007,SHA_146748,2,P00126,llm_assistant,RN general duty; BScN/diploma gap and no BLS/PALS listed
+R007,SHA_147046,2,P00127,llm_assistant,RN general duty; BScN/diploma gap and no BLS/PALS listed
+R007,SHA_142738,2,P00128,llm_assistant,RN general duty; BScN/diploma gap and no BLS/PALS listed
+R007,SHA_146779,2,P00129,llm_assistant,RN general duty; BScN/diploma gap
+R007,SHA_147061,2,P00130,llm_assistant,RN general duty; BScN/diploma gap
+R009,SHA_138867,2,P00161,llm_assistant,Clinical coordinator needs BScN; resume is Nurse Manager without nursing degree
+R009,SHA_146540,2,P00162,llm_assistant,Palliative coordinator needs nursing degree and 5 yrs experience; resume has 13 yrs but no nursing degree
+R009,SHA_146498,2,P00163,llm_assistant,RN posting; BScN gap
+R009,SHA_147267,1,P00164,llm_assistant,Psych nursing needs BPN; resume lacks psych nursing credential
+R009,SHA_146586,2,P00165,llm_assistant,RN posting; BScN gap
+R009,SHA_90411,2,P00166,llm_assistant,RN posting; BScN gap
+R009,SHA_140645,2,P00167,llm_assistant,Educator needs BScN; resume lacks it
+R009,SHA_129901,1,P00168,llm_assistant,NP requires MN-NP; resume is nursing management
+R009,SHA_109431,1,P00169,llm_assistant,NP requires MN-NP; resume is nursing management
+R009,SHA_146711,2,P00170,llm_assistant,CCA certificate or non-qualified; resume is overqualified nurse manager
+R010,SHA_103521,1,P00181,llm_assistant,Enterostomal therapy certificate required; resume lacks it
+R010,SHA_146692,2,P00182,llm_assistant,Manager IPAC: experience and healthcare degree fit; class 5 licence not shown
+R010,SHA_103512,1,P00183,llm_assistant,Enterostomal therapy certificate required; resume lacks it
+R010,SHA_128598,2,P00184,llm_assistant,RN general duty; BScN present but no RN role shown
+R010,SHA_55624,1,P00185,llm_assistant,Enterostomal therapy certificate required; resume lacks it
+R010,SHA_134967,2,P00186,llm_assistant,RN general duty; BScN present but no RN role shown
+R010,SHA_147346,3,P00187,llm_assistant,Continuing care manager: 5 yrs experience and health degree match
+R010,SHA_146833,3,P00188,llm_assistant,Continuing care manager: experience and nursing degree match
+R010,SHA_147280,2,P00189,llm_assistant,CCA certificate required; resume is overqualified director
+R010,SHA_145100,1,P00190,llm_assistant,NP requires MN-NP; resume lacks it
+R013,GOV_SK_101961,1,P00241,llm_assistant,Senior exec admin needs senior admin experience; resume is entry-level admin
+R013,SHA_146616,3,P00242,llm_assistant,Office admin cert and 1 yr office experience; resume matches
+R013,GOV_SK_101853,2,P00243,llm_assistant,Admin representative; resume has admin skills
+R013,SHA_147143,3,P00244,llm_assistant,Office admin cert and 1 yr office experience match
+R013,SHA_147034,3,P00245,llm_assistant,Office admin cert and 1 yr office experience match
+R013,SHA_146710,3,P00246,llm_assistant,Office admin cert and 1 yr office experience match
+R013,SHA_147220,3,P00247,llm_assistant,Office admin cert and 1 yr office experience match
+R013,SHA_147398,3,P00248,llm_assistant,Office admin cert and 1 yr office experience match
+R013,GOV_SK_102062,2,P00249,llm_assistant,Exec coordinator: office education matches; experience short
+R013,GOV_SK_102066,2,P00250,llm_assistant,Admin support: education matches; prior admin experience partly matches
+R020,GOV_SK_102062,2,P00381,llm_assistant,Exec coordinator: business admin diploma matches; exec support experience partly
+R020,GOV_SK_101853,3,P00382,llm_assistant,Admin representative: records mgmt and admin skills match
+R020,GOV_SK_101961,2,P00383,llm_assistant,Exec admin assistant: senior admin experience short
+R020,GOV_SK_102047,2,P00384,llm_assistant,Exec coordinator (CFO support): experience partly matches
+R020,GOV_SK_101815,1,P00385,llm_assistant,Program auditor needs PSAS/CAS auditing; resume has no accounting background
+R020,GOV_SK_102011,1,P00386,llm_assistant,Director policy needs leadership in policy; resume is program coordinator
+R020,GOV_SK_102099,2,P00387,llm_assistant,Senior policy analyst: business/public admin education
+R020,SHA_146829,1,P00388,llm_assistant,Patient safety manager needs OH&S degree; resume lacks it
+R020,GOV_SK_102024,0,P00389,llm_assistant,Master's in environmental science required; resume is unrelated field
+R020,SHA_122125,0,P00390,llm_assistant,PhD in psychology required; resume is unrelated field
+R023,GOV_SK_101961,3,P00441,llm_assistant,Exec admin assistant: BComm and 14 yrs senior admin/finance experience match
+R024,GOV_SK_100805,1,P00466,llm_assistant,Crown counsel assistant needs legal/investigative background; resume is admin management
+R024,SASKPOWER_608440017,2,P00467,llm_assistant,CSR customer service; resume has stakeholder and correspondence skills
+R024,GOV_SK_101947,1,P00468,llm_assistant,Project manager needs engineering degree or APEGS; resume lacks it
+R024,GOV_SK_101999,2,P00469,llm_assistant,Program support admin; office software and minute-taking match; Class 5 licence not shown
+R024,GOV_SK_102099,3,P00470,llm_assistant,Senior policy analyst: public admin degree and 13 yrs management experience match
+R026,SHA_146473,2,P00501,llm_assistant,IT senior analyst: computer systems diploma matches; 4 yrs integrated network experience short
+R026,SHA_146746,1,P00502,llm_assistant,Medical office assistant needs MOA diploma; resume is IT
+R026,GOV_SK_101954,1,P00503,llm_assistant,Senior programmer analyst needs CS degree and 5+ yrs app development; resume is IT support
+R026,SHA_147194,0,P00504,llm_assistant,RN posting; resume is not nursing
+R026,SHA_147176,0,P00505,llm_assistant,RN posting; resume is not nursing
+R026,SHA_147200,0,P00506,llm_assistant,RN posting; resume is not nursing
+R026,SHA_147179,0,P00507,llm_assistant,RN posting; resume is not nursing
+R026,SHA_138849,1,P00508,llm_assistant,Medical office assistant needs MOA diploma; resume is IT
+R026,SHA_146818,0,P00509,llm_assistant,Health quality specialist needs health degree; resume is IT
+R026,GOV_SK_102098,1,P00510,llm_assistant,Senior business systems manager; IT field but large level gap
+R030,SASKTEL_608344717,3,P00581,llm_assistant,LAN support: Active Directory and networking skills match
+R030,GOV_SK_101954,2,P00582,llm_assistant,Senior programmer analyst: CS degree present; app dev experience short
+R030,SGI_R7151,2,P00583,llm_assistant,Senior data engineer: Azure and SQL skills match partly; cloud data stack short
+R030,GOV_SK_101993,3,P00584,llm_assistant,Programmer analyst: CS degree present; Git and Python skills match
+R030,GOV_SK_102146,1,P00585,llm_assistant,Court admin assistant needs office diploma and legal courses; resume lacks them
+R030,GOV_SK_102077,1,P00586,llm_assistant,Court admin assistant needs office diploma and legal courses; resume lacks them
+R030,SGI_R7158,2,P00587,llm_assistant,Full-stack developer: Python and Docker skills partly match; no full-stack experience
+R030,GOV_SK_101965,2,P00588,llm_assistant,Forecasting analyst: Python and SQL match partly; no workforce forecasting experience
+R030,GOV_SK_102098,1,P00589,llm_assistant,Senior business systems manager; IT field but large level gap
+R030,GOV_SK_102085,0,P00590,llm_assistant,Compensation coordinator needs case management and accounting background; resume is IT
+R031,GOV_SK_101954,1,P00601,llm_assistant,Senior programmer analyst: no CS degree and no app dev experience
+R031,GOV_SK_101993,2,P00602,llm_assistant,Programmer analyst: Git and Python skills match; CS degree missing
+R031,SASKTEL_608344717,3,P00603,llm_assistant,LAN support: Active Directory and networking skills match
+R031,SHA_108273,0,P00604,llm_assistant,Biomedical engineering technologist needs BMET diploma; resume lacks it
+R031,SGI_R7151,2,P00605,llm_assistant,Senior data engineer: Azure and SQL skills match partly
+R031,SHA_145481,0,P00606,llm_assistant,Biomedical engineering technologist needs BMET diploma; resume lacks it
+R031,SGI_R7158,2,P00607,llm_assistant,Full-stack developer: partial skill match; no full-stack experience
+R031,GOV_SK_102146,1,P00608,llm_assistant,Court admin assistant needs office diploma and legal courses; resume lacks them
+R031,GOV_SK_102077,1,P00609,llm_assistant,Court admin assistant needs office diploma and legal courses; resume lacks them
+R031,SHA_146803,1,P00610,llm_assistant,Food services worker needs Food Safe certificate; resume lacks it
+R032,SASKTEL_608344717,3,P00621,llm_assistant,LAN support: Windows Server and Active Directory skills match
+R032,SHA_146749,0,P00622,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_146021,0,P00623,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_146745,0,P00624,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_146709,0,P00625,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_146712,0,P00626,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_147047,0,P00627,llm_assistant,Boiler operator certificate required; resume lacks it
+R032,SHA_146779,0,P00628,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_147061,0,P00629,llm_assistant,RN posting; resume is systems analyst
+R032,SHA_147057,0,P00630,llm_assistant,RN posting; resume is systems analyst
+R038,SHA_146693,3,P00741,llm_assistant,Finance assistant: 1 yr AP clerk with accounting and reconciliation skills match
+R038,GOV_SK_101877,2,P00742,llm_assistant,Accounting supervisor: certificate or equivalent experience; 1 yr experience short
+R038,SASKTEL_608651017,2,P00743,llm_assistant,Accountant: CSC education and 1 yr experience
+R038,SASKTEL_608652817,2,P00744,llm_assistant,Accountant: CSC education and 1 yr experience
+R038,GOV_SK_101853,2,P00745,llm_assistant,Admin representative: admin and records skills partly match
+R038,GOV_SK_102041,0,P00746,llm_assistant,Director enforcement needs law and compliance leadership; resume is an AP clerk
+R038,SHA_146444,1,P00747,llm_assistant,Unit clerk needs medical office admin diploma; resume lacks it
+R038,SHA_146977,1,P00748,llm_assistant,Unit clerk needs medical office admin diploma; resume lacks it
+R038,SHA_147350,2,P00749,llm_assistant,Finance officer: accounting skills match; business accountancy diploma not shown
+R038,SHA_145980,0,P00750,llm_assistant,LPN posting; resume is finance
+R039,GOV_SK_101877,2,P00761,llm_assistant,Accounting supervisor: finance degree present; experience short
+R039,SASKTEL_608651017,2,P00762,llm_assistant,Accountant: finance degree present; experience short
+R039,SASKTEL_608652817,2,P00763,llm_assistant,Accountant: finance degree present; experience short
+R039,GOV_SK_102108,1,P00764,llm_assistant,HR pay manager needs CPHR or payroll certification and several years; resume is entry-level payroll clerk
+R039,SASKTEL_608670517,1,P00765,llm_assistant,Finance manager needs CPA or commerce degree and several years; resume is entry-level
+R039,SHA_146693,3,P00766,llm_assistant,Finance assistant: business certificate and accounting skills match
+R023,GOV_SK_102169,2,P00442,llm_assistant,Executive director community services: senior management and stakeholder experience match; child welfare knowledge missing
+R023,GOV_SK_100805,1,P00443,llm_assistant,Crown counsel assistant needs legal/investigative background; resume is admin management
+R023,GOV_SK_102011,2,P00444,llm_assistant,Director capital policy: policy and planning experience partly matches
+R023,GOV_SK_102062,2,P00445,llm_assistant,Exec coordinator: BComm matches education; exec support experience partly matches
+R023,GOV_SK_102047,2,P00446,llm_assistant,Exec coordinator (CFO support): experience partly matches
+R023,SHA_146829,1,P00447,llm_assistant,Patient safety manager needs OH&S degree; resume lacks it
+R023,GOV_SK_100797,0,P00448,llm_assistant,Deputy chief medical health officer needs medical training; resume is unrelated
+R023,GOV_SK_102024,0,P00449,llm_assistant,Habitat coordinator needs environmental Master's; resume is unrelated
+R023,GOV_SK_102099,3,P00450,llm_assistant,Senior policy analyst: public admin education and management experience match
+R024,GOV_SK_101961,3,P00461,llm_assistant,Exec admin assistant: public admin degree and senior admin experience match
+R024,GOV_SK_102062,2,P00462,llm_assistant,Exec coordinator: education partly matches; exec support experience partly matches
+R024,GOV_SK_101853,3,P00463,llm_assistant,Admin representative: records and admin skills match
+R024,GOV_SK_102047,2,P00464,llm_assistant,Exec coordinator (CFO support): experience partly matches
+R024,GOV_SK_102066,3,P00465,llm_assistant,Admin support: office admin practices and admin experience match
+R039,SHA_147350,2,P00767,llm_assistant,Finance officer: accounting education matches; experience under one year
+R039,SHA_147297,2,P00768,llm_assistant,Admitting clerk: entry admin role; no customer service experience listed
+R039,SHA_147299,2,P00769,llm_assistant,Admitting clerk: entry admin role; no customer service experience listed
+R039,SHA_146977,1,P00770,llm_assistant,Unit clerk needs medical office admin diploma; resume lacks it
+R040,GOV_SK_101877,2,P00781,llm_assistant,Accounting supervisor: BComm accounting matches; supervisory experience short
+R040,SHA_147350,3,P00782,llm_assistant,Finance officer: BComm accounting and business accounting skills match
+R040,GOV_SK_101932,1,P00783,llm_assistant,Personnel admin assistant: resume is teller with limited admin fit
+R040,SHA_146616,1,P00784,llm_assistant,Office admin assistant needs office admin certificate; resume lacks it
+R040,SASKTEL_608670517,1,P00785,llm_assistant,Finance manager needs CPA or commerce degree and several years; resume is entry-level
+R040,SHA_146693,3,P00786,llm_assistant,Finance assistant: business certificate and accounting skills match
+R040,SHA_147005,3,P00787,llm_assistant,Finance assistant: business certificate and accounting skills match
+R040,SHA_146807,0,P00788,llm_assistant,LPN posting; resume is finance
+R040,SHA_147044,3,P00789,llm_assistant,Finance assistant: business certificate and accounting skills match
+R040,SHA_147034,1,P00790,llm_assistant,Office admin assistant needs office admin certificate; resume lacks it
+R041,GOV_SK_101877,2,P00801,llm_assistant,Accounting supervisor: accounting diploma and analyst experience partly match
+R041,SASKTEL_608651017,2,P00802,llm_assistant,Accountant: accounting diploma and 4 yrs experience partly match
+R041,SASKTEL_608652817,2,P00803,llm_assistant,Accountant: accounting diploma and 4 yrs experience partly match
+R041,SASKTEL_608670517,1,P00804,llm_assistant,Finance manager needs CPA or commerce degree and several years; resume diploma and analyst level
+R041,GOV_SK_102099,2,P00805,llm_assistant,Senior policy analyst: business education and finance reporting partly match
+R041,GOV_SK_101815,2,P00806,llm_assistant,Program auditor: accounting background and audit support partly match
+R041,GOV_SK_102146,1,P00807,llm_assistant,Court admin assistant needs office diploma and legal courses; resume lacks legal courses
+R041,SASKPOWER_608447217,1,P00808,llm_assistant,Customer experience advisor: no customer service experience on resume
+R041,GOV_SK_102108,2,P00809,llm_assistant,HR pay manager: payroll skill matches; certification missing
+R041,GOV_SK_101853,2,P00810,llm_assistant,Admin representative: admin and financial skills partly match
+R045,SASKTEL_608652817,3,P00881,llm_assistant,Accountant: BComm finance and 9 yrs experience match
+R045,SASKTEL_608651017,3,P00882,llm_assistant,Accountant: BComm finance and 9 yrs experience match
+R045,GOV_SK_101877,3,P00883,llm_assistant,Accounting supervisor: accounting expertise and 9 yrs experience match
+R045,SASKTEL_608670517,3,P00884,llm_assistant,Finance manager: BComm finance and 9 yrs experience match
+R045,SHA_147005,2,P00885,llm_assistant,Finance assistant: skills match but resume is overqualified
+R045,GOV_SK_102108,2,P00886,llm_assistant,HR pay manager: payroll skill and experience match; certification missing
+R045,GOV_SK_101815,2,P00887,llm_assistant,Program auditor: GAAP and audit experience partly match; no auditing certification
+R045,SHA_146693,2,P00888,llm_assistant,Finance assistant: skills match but resume is overqualified
+R045,SHA_147044,2,P00889,llm_assistant,Finance assistant: skills match but resume is overqualified
+R045,SHA_144413,1,P00890,llm_assistant,ERP manager needs Oracle Fusion leadership; resume has finance skills but no ERP role
+R049,SHA_140005,1,P00961,llm_assistant,Electrician needs journeyperson certification; resume is an apprentice
+R049,SASKENERGY_R00004396,1,P00962,llm_assistant,Electrician needs journeyperson-level experience; resume is an apprentice
+R049,SASKPOWER_608423217,1,P00963,llm_assistant,Powerline technician needs lineworker training; resume is an apprentice
+R049,SASKPOWER_608593817,1,P00964,llm_assistant,Powerline technician needs lineworker training; resume is an apprentice
+R049,SASKPOWER_608595717,1,P00965,llm_assistant,Powerline technician needs lineworker training; resume is an apprentice
+R049,SHA_104926,1,P00966,llm_assistant,Electrician needs journeyperson certification; resume is an apprentice
+R049,SHA_143052,1,P00967,llm_assistant,Controls technician needs journeyperson electrician and controls experience; resume is an apprentice
+R049,SASKPOWER_608498817,1,P00968,llm_assistant,Industrial mechanic needs journeyperson millwright credential; resume is an apprentice
+R049,GOV_SK_101650,1,P00969,llm_assistant,Facility service worker needs HVAC knowledge; resume is an apprentice
+R049,SHA_146884,1,P00970,llm_assistant,Boiler operator certificate required; resume lacks it
+R054,SHA_140005,3,P01061,llm_assistant,Journeyperson electrician posting; resume is a journeyperson electrician with 6 yrs
+R054,SHA_104926,3,P01062,llm_assistant,Journeyperson electrician posting; resume is a journeyperson electrician with 6 yrs
+R054,SHA_143052,2,P01063,llm_assistant,Controls technician: electrician credential matches; controls experience partly
+R054,SASKENERGY_R00004396,2,P01064,llm_assistant,Electrician posting with supervisory duties; electrician credential matches partly
+R054,SASKPOWER_608383817,2,P01065,llm_assistant,Apparatus electrician: electrician credential matches; apparatus experience not shown
+R054,SASKPOWER_608423217,2,P01066,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R054,SASKPOWER_608593817,2,P01067,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R054,SASKPOWER_608595717,2,P01068,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R054,SHA_83203,1,P01069,llm_assistant,Industrial mechanic needs journeyperson certificate; resume is electrician
+R054,SHA_146306,1,P01070,llm_assistant,Refrigeration mechanic needs certification; resume is electrician
+R055,SASKPOWER_608383817,2,P01081,llm_assistant,Apparatus electrician: electrician credential matches; apparatus experience not shown
+R055,SHA_140005,3,P01082,llm_assistant,Journeyperson electrician posting; resume is a journeyperson electrician with 6 yrs
+R055,SHA_104926,3,P01083,llm_assistant,Journeyperson electrician posting; resume is a journeyperson electrician with 6 yrs
+R055,SHA_143052,2,P01084,llm_assistant,Controls technician: electrician credential matches; controls experience partly
+R055,SASKENERGY_R00004396,2,P01085,llm_assistant,Electrician posting with supervisory duties; electrician credential matches partly
+R055,SASKPOWER_608423217,2,P01086,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R055,SASKPOWER_608593817,2,P01087,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R055,SASKPOWER_608595717,2,P01088,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R055,GOV_SK_101810,3,P01089,llm_assistant,Heavy equipment mechanic: resume education is heavy equipment technician
+R055,SASKPOWER_599174717,2,P01090,llm_assistant,Instrumentation and control technician: electrical background matches partly
+R059,SHA_140005,3,P01161,llm_assistant,Journeyperson electrician posting; resume is a journeyperson electrician with 12 yrs
+R059,SHA_104926,3,P01162,llm_assistant,Journeyperson electrician posting; resume is a journeyperson electrician with 12 yrs
+R059,GOV_SK_101478,1,P01163,llm_assistant,Park maintenance supervisor needs water treatment operator credential; resume lacks it
+R059,SHA_143052,2,P01164,llm_assistant,Controls technician: electrician credential matches; controls experience partly
+R059,SASKPOWER_608383817,2,P01165,llm_assistant,Apparatus electrician: electrician credential matches; apparatus experience not shown
+R059,SASKENERGY_R00004396,2,P01166,llm_assistant,Electrician posting with supervisory duties; electrician credential matches partly
+R059,SHA_147144,1,P01167,llm_assistant,Boiler operator certificate required; resume lacks it
+R059,SASKPOWER_608423217,2,P01168,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R059,SASKPOWER_608593817,2,P01169,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R059,SASKPOWER_608595717,2,P01170,llm_assistant,Powerline technician: electrical background matches; line work experience not shown
+R063,SHA_147352,1,P01241,llm_assistant,Social worker needs BSW; resume is community support worker with addictions diploma
+R063,SHA_95461,0,P01242,llm_assistant,Nurse posting needs BScN; resume is not nursing
+R063,SHA_95463,0,P01243,llm_assistant,Nurse practitioner posting; resume is not nursing
+R063,SHA_146840,0,P01244,llm_assistant,Nurse posting needs nursing degree; resume is not nursing
+R063,SHA_146440,1,P01245,llm_assistant,Assessor coordinator needs nursing or social work degree; resume is community support
+R063,SHA_139839,1,P01246,llm_assistant,Social worker needs BSW; resume is community support worker with addictions diploma
+R063,SHA_146929,3,P01247,llm_assistant,Addictions counsellor diploma matches; resume has addictions counselling diploma
+R063,SHA_146585,3,P01248,llm_assistant,Addictions counsellor diploma matches; resume has addictions counselling diploma
+R063,SHA_113270,0,P01249,llm_assistant,Nurse posting needs psychiatric nursing degree; resume is not nursing
+R063,SHA_45651,0,P01250,llm_assistant,Psychologist PhD required; resume is not psychology
+R067,SHA_95461,0,P01321,llm_assistant,Nurse posting needs BScN; resume is social work
+R067,SHA_146840,0,P01322,llm_assistant,Nurse posting needs nursing degree; resume is social work
+R067,SHA_83187,3,P01323,llm_assistant,Social worker BSW posting; resume has BSW and outreach experience
+R067,SHA_139839,3,P01324,llm_assistant,Social worker BSW posting; resume has BSW
+R067,SHA_113270,0,P01325,llm_assistant,Nurse posting needs psychiatric nursing degree; resume is social work
+R067,SHA_45538,0,P01326,llm_assistant,Psychologist PhD required; resume is social work
+R067,SHA_147013,3,P01327,llm_assistant,Social worker BSW posting; resume has BSW and case management skills
+R067,SHA_50666,0,P01328,llm_assistant,Psychologist PhD required; resume is social work
+R067,SHA_142201,0,P01329,llm_assistant,Nurse practitioner needs MN-NP; resume is social work
+R067,SHA_143047,0,P01330,llm_assistant,Nurse practitioner needs MN-NP; resume is social work
+R069,SHA_138621,3,P01361,llm_assistant,Social worker BSW posting; resume has BSW and clinical experience
+R069,SHA_147352,3,P01362,llm_assistant,Social worker BSW posting; resume has BSW and outreach experience
+R069,SHA_146911,2,P01363,llm_assistant,Assessor coordinator needs health degree; BSW is close but not a health discipline
+R069,SHA_146954,3,P01364,llm_assistant,Social worker BSW posting; resume has BSW
+R069,SHA_146687,2,P01365,llm_assistant,Addictions counsellor diploma required; resume has a BSW but no chemical dependency diploma
+R069,SHA_95461,0,P01366,llm_assistant,Nurse posting needs BScN; resume is social work
+R069,SHA_147013,3,P01367,llm_assistant,Social worker BSW posting; resume has BSW
+R069,SHA_146929,2,P01368,llm_assistant,Addictions counsellor diploma required; resume has a BSW but no chemical dependency diploma
+R069,SHA_146585,2,P01369,llm_assistant,Addictions counsellor diploma required; resume has a BSW but no chemical dependency diploma
+R069,SHA_146840,0,P01370,llm_assistant,Nurse posting needs nursing degree; resume is social work
+R070,SHA_146840,0,P01381,llm_assistant,Nurse posting needs nursing degree; resume is clinical supervisor in social services
+R070,SHA_117660,0,P01382,llm_assistant,Nurse posting needs BPN; resume is social services
+R070,SHA_95461,0,P01383,llm_assistant,Nurse posting needs BScN; resume is social services
+R070,SHA_147352,3,P01384,llm_assistant,Social worker BSW posting; resume has BSW and clinical experience
+R070,SHA_113270,0,P01385,llm_assistant,Nurse posting needs BPN; resume is social services
+R070,SHA_104588,0,P01386,llm_assistant,Nurse posting needs BPN; resume is social services
+R070,SHA_147013,3,P01387,llm_assistant,Social worker BSW posting; resume has BSW
+R070,SHA_83187,3,P01388,llm_assistant,Social worker BSW posting; resume has BSW and case management skills
+R070,SHA_113616,3,P01389,llm_assistant,Social worker BSW posting; resume has BSW and crisis skills
+R070,SHA_129300,3,P01390,llm_assistant,Social worker BSW posting; resume has BSW and counselling experience
+R071,SHA_95461,0,P01401,llm_assistant,Nurse posting needs BScN; resume is sociology and social services
+R071,SHA_146840,0,P01402,llm_assistant,Nurse posting needs nursing degree; resume is sociology and social services
+R071,SHA_113270,0,P01403,llm_assistant,Nurse posting needs BPN; resume is sociology and social services
+R071,SHA_117660,0,P01404,llm_assistant,Nurse posting needs BPN; resume is sociology and social services
+R071,SHA_147352,2,P01405,llm_assistant,Social worker BSW posting; resume has BA sociology and clinical experience
+R071,SHA_104588,0,P01406,llm_assistant,Nurse posting needs BPN; resume is sociology and social services
+R071,SHA_145181,0,P01407,llm_assistant,NP posting needs MN-NP and RN experience; resume is social services
+R071,SHA_146440,2,P01408,llm_assistant,Assessor coordinator needs nursing or social work degree; resume has BA sociology and clinical supervisor experience
+R071,SHA_143047,0,P01409,llm_assistant,NP posting needs MN-NP and RN experience; resume is social services
+R071,SHA_145079,0,P01410,llm_assistant,NP posting needs MN-NP and RN experience; resume is social services
+R073,SHA_139087,1,P01441,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_146845,1,P01442,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_117014,1,P01443,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_146763,1,P01444,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_133639,1,P01445,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_124355,1,P01446,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_125804,1,P01447,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_140059,1,P01448,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_146924,1,P01449,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R073,SHA_139876,1,P01450,llm_assistant,Cook posting needs journeyperson cook certificate; resume lacks it
+R079,SHA_146824,0,P01561,llm_assistant,Oncology social worker needs BSW; resume is an English degree and chef
+R079,SHA_146913,0,P01562,llm_assistant,Pharmacist posting; resume is not pharmacy
+R079,SHA_147026,0,P01563,llm_assistant,MSW posting; resume is not social work
+R079,SHA_147013,0,P01564,llm_assistant,BSW posting; resume is not social work
+R079,SHA_133742,0,P01565,llm_assistant,Pharmacist posting; resume is not pharmacy
+R079,SHA_133721,0,P01566,llm_assistant,Pharmacist posting; resume is not pharmacy
+R079,SHA_133728,0,P01567,llm_assistant,Pharmacist posting; resume is not pharmacy
+R079,SHA_133768,0,P01568,llm_assistant,Pharmacist posting; resume is not pharmacy
+R079,SHA_89687,0,P01569,llm_assistant,Pharmacist posting; resume is not pharmacy
+R079,SHA_136332,0,P01570,llm_assistant,RN posting; resume is not nursing
+R081,SHA_131764,2,P01601,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R081,SHA_147416,2,P01602,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R081,SHA_147414,2,P01603,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R081,SHA_147427,2,P01604,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R081,SHA_147419,2,P01605,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R081,SHA_146798,2,P01606,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R081,SHA_146795,2,P01607,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R081,SHA_146789,2,P01608,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R081,SHA_147094,2,P01609,llm_assistant,Communications specialist: communications experience matches; required degree or diploma not shown
+R081,SHA_146753,2,P01610,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R082,SHA_146798,2,P01621,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R082,SHA_146795,2,P01622,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R082,SHA_146789,2,P01623,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R082,SHA_146753,2,P01624,llm_assistant,Senior staff scheduler: scheduling skill matches; 18 months experience and admin certificate not shown
+R082,SHA_131764,2,P01625,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R082,SHA_147416,2,P01626,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R082,SHA_147414,2,P01627,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R082,SHA_147427,2,P01628,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R082,SHA_147419,2,P01629,llm_assistant,Staff scheduler: scheduling skill matches; office admin certificate missing
+R082,SHA_146691,1,P01630,llm_assistant,Environmental services worker: entry posting; resume is overqualified
