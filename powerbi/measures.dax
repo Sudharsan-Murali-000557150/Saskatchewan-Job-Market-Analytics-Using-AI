@@ -1,6 +1,5 @@
-// Power BI measures for the Saskatchewan job market report.
-// Create these on the fact_postings table (Home > New measure) unless a note says otherwise.
-// Before writing them, set date columns to Date type in Power Query: first_seen, closed_date, closing_date.
+// Power BI measures for the Saskatchewan job market report, matching the built .pbix.
+// Create them on fact_postings (Home > New measure). Set pay to Decimal number first.
 
 Postings = COUNTROWS ( fact_postings )
 
@@ -8,38 +7,25 @@ Open postings = CALCULATE ( [Postings], fact_postings[status] = "open" )
 
 Closed postings = CALCULATE ( [Postings], fact_postings[status] = "closed" )
 
-Median hourly pay = MEDIAN ( fact_postings[hourly_pay] )
+Median hourly pay = MEDIAN ( fact_postings[pay] )
 
-Pay P25 = PERCENTILE.INC ( fact_postings[hourly_pay], 0.25 )
+Pay P25 = PERCENTILE.INC ( fact_postings[pay], 0.25 )
 
-Pay P75 = PERCENTILE.INC ( fact_postings[hourly_pay], 0.75 )
+Pay P75 = PERCENTILE.INC ( fact_postings[pay], 0.75 )
 
 Pay coverage =
-DIVIDE (
-    CALCULATE ( [Postings], NOT ISBLANK ( fact_postings[hourly_pay] ) ),
-    [Postings]
-)
+DIVIDE ( CALCULATE ( [Postings], NOT ISBLANK ( fact_postings[pay] ) ), [Postings] )
 
-Education stated share =
-DIVIDE (
-    CALCULATE ( [Postings], NOT ISBLANK ( fact_postings[education_key] ) ),
-    [Postings]
-)
-
-// Denominator for skill share: postings that have any skill tag, ignoring the skill slicer.
+// Denominator for skill share: postings with any skill tag, ignoring the skill on the axis.
 Tagged postings =
 CALCULATE (
     DISTINCTCOUNT ( bridge_posting_skill[posting_id] ),
-    REMOVEFILTERS ( dim_skill )
+    REMOVEFILTERS ( bridge_posting_skill[skill_name] )
 )
 
-// Share of tagged postings that mention the skill(s) selected in dim_skill.
-// Put dim_skill[skill_name] on a bar chart and use this measure.
+// Share of tagged postings that carry the skill on the axis. Format as percentage.
 Skill share =
-DIVIDE (
-    DISTINCTCOUNT ( bridge_posting_skill[posting_id] ),
-    [Tagged postings]
-)
+DIVIDE ( DISTINCTCOUNT ( bridge_posting_skill[posting_id] ), [Tagged postings] )
 
 Skill postings = DISTINCTCOUNT ( bridge_posting_skill[posting_id] )
 
@@ -50,16 +36,13 @@ AVERAGEX (
     DATEDIFF ( fact_postings[first_seen], fact_postings[closed_date], DAY )
 )
 
-// Open postings closing in the next 14 days, for the watch-list table.
+// Open postings closing in the next 14 days.
 Closing in 14 days =
 CALCULATE (
     [Open postings],
     fact_postings[closing_date] >= TODAY (),
     fact_postings[closing_date] <= TODAY () + 14
 )
-
-// Postings opened in the selected date range (use with a date slicer on first_seen).
-Opened in period = [Postings]
 
 // Pay premium is not a measure here: pay differences are associations and are reported
 // from the Python analysis (analysis/dashboard_analyses.py), not from a DAX comparison.
