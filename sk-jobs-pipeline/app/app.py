@@ -145,6 +145,11 @@ for i, (p, score) in enumerate(results, start=1):
         left, right = st.columns([4, 1])
         left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
         right.metric(score_label, f"{score:.3f}", help=score_help)
+        # Gauge: this result as a share of the best result in the list. The raw scores are small
+        # keyword-overlap values, so a fixed 0-1 scale would look nearly empty.
+        best = results[0][1] if results else 0
+        ratio = min(score / best, 1.0) if best > 0 else 0.0
+        right.progress(ratio, text=f"{ratio:.0%} of the best match here")
         url = p.get("url", "")
         if url.startswith("http"):
             left.markdown(f"[View posting]({url})")
