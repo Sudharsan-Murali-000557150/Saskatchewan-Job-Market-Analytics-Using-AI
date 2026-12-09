@@ -11,6 +11,7 @@ Privacy: the uploaded resume is read into memory for this request only.
 It is not saved, logged, or sent to any online service.
 """
 import csv
+import html
 import io
 import json
 import os
@@ -61,7 +62,7 @@ def dial_html(ratio: float, number: str) -> str:
     # Car-style semicircle dial. ratio (0-1) sets the needle and the filled arc.
     import math
     ratio = max(0.0, min(1.0, ratio))
-    cx, cy, r = 60, 58, 46
+    cx, cy, r = 60, 50, 44
     end_x = cx - r * math.cos(math.pi * ratio)
     end_y = cy - r * math.sin(math.pi * ratio)
     needle_x = cx - 36 * math.cos(math.pi * ratio)
@@ -70,12 +71,12 @@ def dial_html(ratio: float, number: str) -> str:
     arc_bg = f"M {cx - r} {cy} A {r} {r} 0 0 1 {cx + r} {cy}"
     arc_fg = f"M {cx - r} {cy} A {r} {r} 0 0 1 {end_x:.1f} {end_y:.1f}" if ratio > 0 else ""
     return (
-        '<svg width="120" height="78" viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<svg width="120" height="80" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
         f'<path d="{arc_bg}" fill="none" stroke="#d9dce1" stroke-width="10" stroke-linecap="round"/>'
         f'<path d="{arc_fg}" fill="none" stroke="{colour}" stroke-width="10" stroke-linecap="round"/>'
         f'<line x1="{cx}" y1="{cy}" x2="{needle_x:.1f}" y2="{needle_y:.1f}" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>'
         f'<circle cx="{cx}" cy="{cy}" r="4" fill="#333"/>'
-        f'<text x="{cx}" y="{cy + 16}" text-anchor="middle" font-size="12" font-family="sans-serif" fill="#333">{number}</text>'
+        f'<text x="{cx}" y="{cy + 22}" text-anchor="middle" font-size="12" font-family="sans-serif" fill="#1d1d1f">{number}</text>'
         '</svg>'
     )
 
@@ -138,7 +139,7 @@ html, body, .stApp, .stMarkdown, button, input, textarea {
 }
 .stApp { background: #f5f5f7; color: #1d1d1f; }
 .block-container { max-width: 980px; padding-top: 3rem; padding-bottom: 4rem; }
-h1 { font-size: 2.9rem !important; font-weight: 700 !important; letter-spacing: -0.035em !important; line-height: 1.05 !important; color: #1d1d1f; }
+h1 { font-size: 2.4rem !important; font-weight: 700 !important; letter-spacing: -0.035em !important; line-height: 1.05 !important; color: #1d1d1f; }
 h2, h3 { font-weight: 600 !important; letter-spacing: -0.02em !important; color: #1d1d1f; }
 [data-testid="stSidebar"] { background: #fbfbfd; border-right: 1px solid #e5e5ea; }
 [data-testid="stSidebar"] h2 { font-size: 1.05rem !important; }
@@ -165,6 +166,12 @@ a { color: #0071e3 !important; text-decoration: none; }
 a:hover { text-decoration: underline; }
 [data-baseweb="select"] > div, [data-baseweb="input"] > div { border-radius: 10px !important; }
 #MainMenu, footer { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent; }
+[data-testid="stSidebar"] { background: #f5f5f7 !important; }
+.meta { font-size: 0.88rem; color: #6e6e73; line-height: 1.7; margin: 0.35rem 0 0 0; }
+.meta a { font-weight: 500; }
+.dial { text-align: center; }
+.dial-score { font-size: 0.85rem; color: #6e6e73; margin-top: -0.3rem; }
 </style>
 """
 st.markdown(APPLE_CSS, unsafe_allow_html=True)
@@ -301,39 +308,40 @@ term_idx = term_index(str(POSTINGS_PATH), POSTINGS_PATH.stat().st_mtime)
 
 st.markdown(f"### Top {len(results)} matches")
 for i, (p, score) in enumerate(results, start=1):
-    terms = shared_terms(resume_text, f"{p['title']} {p['description']}")
     copies = f" · posted {p['copies']} times" if p.get("copies", 1) > 1 else ""
+    terms = shared_terms(resume_text, f"{p['title']} {p['description']}")
+    posting_skills = skills_in(f"{p['title']} {p['description']}")
+    have = sorted(posting_skills & resume_skills)
+    missing = sorted(posting_skills - resume_skills)
+    why = top_contributors(resume_text, p.get("posting_id", ""), term_idx)
+    best = results[0][1] if results else 0
+    ratio = min(score / best, 1.0) if best > 0 else 0.0
+
+    lines = []
+    url = p.get("url", "")
+    if url.startswith("http"):
+        lines.append(f'<a href="{html.escape(url)}" target="_blank">View posting</a>')
+    if p.get("closing_date"):
+        lines.append(f"Closes {html.escape(p['closing_date'])}")
+    if why:
+        lines.append("Why it ranked here: " + html.escape(", ".join(why)))
+    elif terms:
+        lines.append("Shared terms: " + html.escape(", ".join(terms)))
+    if have:
+        lines.append("Your skills this posting asks for: " + html.escape(", ".join(have)))
+    if missing:
+        lines.append("Also mentioned, not in your resume: " + html.escape(", ".join(missing)))
+
     with st.container(border=True):
         left, right = st.columns([4, 1])
         left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
-        # Gauge: this result as a share of the best result in the list. The raw scores are small
-        # keyword-overlap values, so a fixed 0-1 scale would look nearly empty.
-        best = results[0][1] if results else 0
-        ratio = min(score / best, 1.0) if best > 0 else 0.0
         right.markdown(
-            f'<div style="text-align:left;margin-top:-0.5rem">{dial_html(ratio, f"{ratio:.0%}")}'
-            f'<div style="font-size:0.85rem;color:#6b7078;margin-top:-0.4rem">{score_label}: {score:.3f}</div></div>',
+            f'<div class="dial">{dial_html(ratio, f"{ratio:.0%}")}'
+            f'<div class="dial-score">{score_label}: {score:.3f}</div></div>',
             unsafe_allow_html=True,
         )
-        url = p.get("url", "")
-        if url.startswith("http"):
-            left.markdown(f"[View posting]({url})")
-        why = top_contributors(resume_text, p.get("posting_id", ""), term_idx)
-        if why:
-            st.caption("Why it ranked here: " + ", ".join(why))
-        elif terms:
-            st.caption("Shared terms: " + ", ".join(terms))
-        else:
-            st.caption("No shared terms found in the posting text.")
-        if p.get("closing_date"):
-            st.caption(f"Closes: {p['closing_date']}")
-        posting_skills = skills_in(f"{p['title']} {p['description']}")
-        have = sorted(posting_skills & resume_skills)
-        missing = sorted(posting_skills - resume_skills)
-        if have:
-            st.caption("Skills in your resume that this posting asks for: " + ", ".join(have))
-        if missing:
-            st.caption("Posting also mentions (not in your resume): " + ", ".join(missing))
+        if lines:
+            st.markdown('<div class="meta">' + "<br>".join(lines) + "</div>", unsafe_allow_html=True)
         posting_years = years_mentioned(p["description"])
         if posting_years and (not resume_years or max(resume_years) < min(posting_years)):
             shown = f"{max(resume_years)} years" if resume_years else "no years mentioned"
