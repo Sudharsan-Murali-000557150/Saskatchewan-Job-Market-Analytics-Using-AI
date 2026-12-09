@@ -12,9 +12,11 @@ It is not saved, logged, or sent to any online service.
 """
 import csv
 import io
+import json
 import os
 import re
 import sys
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 
@@ -87,6 +89,28 @@ def years_mentioned(text: str) -> list[int]:
     return [int(m) for m in YEARS.findall(text) if int(m) <= 40]
 
 
+@st.cache_resource(show_spinner=False)
+def term_index(path: str, mtime: float):
+    """Word weights fitted on all postings, used to explain each match. Approximate: the ranking
+    itself fits its weights on the postings it is comparing."""
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    rows = [json.loads(line) for line in open(path, encoding="utf-8")]
+    vec = TfidfVectorizer(stop_words="english", sublinear_tf=True, ngram_range=(1, 2))
+    mat = vec.fit_transform([f"{r['title']} {r['description']}" for r in rows])
+    return vec, mat, {r["posting_id"]: i for i, r in enumerate(rows)}
+
+
+def top_contributors(resume_text: str, posting_id: str, index, k: int = 5) -> list[str]:
+    vec, mat, row_of = index
+    if posting_id not in row_of:
+        return []
+    r = vec.transform([resume_text])
+    contrib = r.multiply(mat[row_of[posting_id]]).tocsr()
+    names = vec.get_feature_names_out()
+    order = contrib.data.argsort()[::-1]
+    return [names[contrib.indices[i]] for i in order[:k] if contrib.data[i] > 0]
+
+
 @st.cache_data(show_spinner=False)
 def load_all(path: str, mtime: float):
     # Many postings are the same ad posted again. Keep one copy and remember how many there were.
@@ -137,6 +161,7 @@ with st.sidebar:
     title_query = st.text_input("Title contains", "").strip().lower()
     my_years = st.number_input("My years of experience (0 = use the resume)", 0, 40, 0)
     hide_too_senior = st.checkbox("Hide postings asking for more experience than I have", value=False)
+    hide_expired = st.checkbox("Hide postings past their closing date", value=True)
 
     st.subheader("Experimental (off by default)")
     ignore_common = st.checkbox(
@@ -151,7 +176,24 @@ with st.sidebar:
     )
     st.caption(f"{len(postings):,} open postings loaded")
 
-upload = st.file_uploader("Resume (PDF or plain text)", type=["pdf", "txt", "md"])
+if "reset" not in st.session_state:
+    st.session_state.reset = 0
+upload = st.file_uploader(
+    "Resume (PDF or plain text)", type=["pdf", "txt", "md"], key=f"upload_{st.session_state.reset}"
+)
+if upload is not None and st.button("Clear resume from the page"):
+    st.session_state.reset += 1
+    st.rerun()
+with st.expander("How to read these results"):
+    st.markdown(
+        "- **Score** is how many distinctive words the resume and posting share, weighted by how rare each word is. "
+        "It is not a percentage and not a hiring decision.\n"
+        "- **The dial** shows this match as a share of the best match in the list. 100% means best in this list, not a perfect fit.\n"
+        "- **Why it ranked here** lists the words that contributed most to the score.\n"
+        "- **Skills** are from a curated keyword list, so a skill can be missing from the list even if you have it.\n"
+        "- **Experience check** reads any 'N years' phrase, so it can also catch years of study. Check it yourself.\n"
+        "- Your resume is read in memory and not stored."
+    )
 
 if upload is None:
     st.info("Upload a resume to see matches.")
@@ -174,6 +216,17 @@ resume_years = years_mentioned(resume_text)
 years_for_filter = my_years if my_years > 0 else (max(resume_years) if resume_years else None)
 
 candidates = [p for p in postings if p["job_family"] in chosen_families]
+today_iso = date.today().isoformat()
+hidden_expired = 0
+if hide_expired:
+    live = []
+    for p in candidates:
+        closing = p.get("closing_date") or ""
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", closing) and closing < today_iso:
+            hidden_expired += 1
+        else:
+            live.append(p)
+    candidates = live
 if title_query:
     candidates = [p for p in candidates if title_query in p["title"].lower()]
 hidden_senior = 0
@@ -201,8 +254,11 @@ with st.spinner("Matching..."):
 
 if hidden_senior:
     st.info(f"{hidden_senior} postings hidden because they ask for more experience than you have.")
+if hidden_expired:
+    st.info(f"{hidden_expired} postings hidden because their closing date has passed.")
 score_label = "Relative score" if balance else "Score"
 resume_skills = skills_in(resume_text)
+term_idx = term_index(str(POSTINGS_PATH), POSTINGS_PATH.stat().st_mtime)
 
 st.subheader(f"Top {len(results)} matches")
 for i, (p, score) in enumerate(results, start=1):
@@ -221,10 +277,15 @@ for i, (p, score) in enumerate(results, start=1):
         url = p.get("url", "")
         if url.startswith("http"):
             left.markdown(f"[View posting]({url})")
-        if terms:
+        why = top_contributors(resume_text, p.get("posting_id", ""), term_idx)
+        if why:
+            st.caption("Why it ranked here: " + ", ".join(why))
+        elif terms:
             st.caption("Shared terms: " + ", ".join(terms))
         else:
             st.caption("No shared terms found in the posting text.")
+        if p.get("closing_date"):
+            st.caption(f"Closes: {p['closing_date']}")
         posting_skills = skills_in(f"{p['title']} {p['description']}")
         have = sorted(posting_skills & resume_skills)
         missing = sorted(posting_skills - resume_skills)
@@ -244,7 +305,7 @@ for i, (p, score) in enumerate(results, start=1):
 
 buf = io.StringIO()
 writer = csv.writer(buf)
-writer.writerow(["rank", "title", "employer", "job_family", "score", "posted_copies", "url"])
+writer.writerow(["rank", "title", "employer", "job_family", "score", "posted_copies", "closing_date", "url"])
 for i, (p, score) in enumerate(results, start=1):
-    writer.writerow([i, p["title"], p["employer"], p["job_family"], f"{score:.3f}", p.get("copies", 1), p.get("url", "")])
+    writer.writerow([i, p["title"], p["employer"], p["job_family"], f"{score:.3f}", p.get("copies", 1), p.get("closing_date", ""), p.get("url", "")])
 st.download_button("Download these matches (CSV)", buf.getvalue(), file_name="matches.csv", mime="text/csv")

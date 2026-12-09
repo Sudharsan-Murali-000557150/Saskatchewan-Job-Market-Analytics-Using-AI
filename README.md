@@ -194,7 +194,9 @@ What the page shows for each match:
 - shared terms, and the skills from `matcher/skills.py` that the resume and posting have in common, and skills the posting mentions that the resume does not;
 - a warning when the posting asks for more years of experience than the resume mentions (a rough pattern match, so check it before applying).
 
-Sidebar filters: job family, title text, your years of experience, and an option to hide postings that ask for more. Experimental options are off by default: ignore common words, and boost title matches. Results can be downloaded as CSV.
+Sidebar filters: job family, title text, your years of experience, an option to hide postings that ask for more, and an option to hide postings past their closing date (on by default). Experimental options are off by default: ignore common words, and boost title matches. Results can be downloaded as CSV, and a button clears the uploaded resume from the page.
+
+Each result also shows the closing date and the words that contributed most to its score ("Why it ranked here"). Those word weights are fitted on all postings and approximate the ranking's own weights.
 
 Limits: the page ranks by vocabulary overlap, not by whether the applicant qualifies. The skill list is a curated keyword list, not the fine-tuned model. Uploaded resumes are read in memory and not stored.
 
