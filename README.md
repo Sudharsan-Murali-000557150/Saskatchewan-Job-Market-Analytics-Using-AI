@@ -172,6 +172,18 @@ python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --balance
 
 `labels.csv` columns: `resume_id, posting_id, score` (0–3). Keep `data/resumes/metadata.csv` away from raters.
 
+### Web page
+
+`sk-jobs-pipeline/app/app.py` is a Streamlit page where an applicant uploads a resume (PDF or text) and sees the best-matching open postings. The uploaded resume is read in memory only: it is not saved, logged, or sent to an online service.
+
+```bash
+cd sk-jobs-pipeline
+python3 matcher/export_matcher_postings.py    # needs data/postings.jsonl first
+python3 -m streamlit run app/app.py
+```
+
+Set `MATCHER_POSTINGS=/path/to/postings.jsonl` to use another file. The page uses the TF-IDF matcher. The fine-tuned model is not part of it yet.
+
 ## Roadmap
 
 - [x] Daily scrape of nine sources into MongoDB Atlas

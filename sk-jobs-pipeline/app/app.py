@@ -1,0 +1,132 @@
+"""Resume matcher web page: upload a resume, see the best-matching open postings.
+
+Run from sk-jobs-pipeline/:
+    python -m pip install -r requirements.txt streamlit
+    python -m streamlit run app/app.py
+
+Needs data/postings.jsonl (create it with: python3 matcher/export_matcher_postings.py).
+Set MATCHER_POSTINGS to use a different file.
+
+Privacy: the uploaded resume is read into memory for this request only.
+It is not saved, logged, or sent to any online service.
+"""
+import os
+import re
+import sys
+from io import BytesIO
+from pathlib import Path
+
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "matcher"))
+
+from matcher import load_postings, rank  # noqa: E402
+
+DEFAULT_POSTINGS = ROOT / "data" / "postings.jsonl"
+POSTINGS_PATH = Path(os.environ.get("MATCHER_POSTINGS", DEFAULT_POSTINGS))
+
+# Common words that say nothing about fit. Used only to pick the "shared terms" shown to the applicant.
+STOP = set("""
+a an and are as at be been but by can for from has have in into is it its of on or our that the their
+this to was we were will with you your who what when where which other such more also all any each
+must should may new work working experience years year role team skills ability including using use
+good strong knowledge understanding plus preferred required applicants apply position employer
+""".split())
+
+
+def read_resume(upload) -> str:
+    if upload.name.lower().endswith(".pdf"):
+        from pypdf import PdfReader
+        reader = PdfReader(BytesIO(upload.getvalue()))
+        return "\n".join((page.extract_text() or "") for page in reader.pages)
+    return upload.getvalue().decode("utf-8", errors="ignore")
+
+
+def shared_terms(resume_text: str, posting_text: str, limit: int = 8) -> list[str]:
+    words = lambda t: {w for w in re.findall(r"[a-z][a-z+#.]{2,}", t.lower()) if w not in STOP}
+    common = words(resume_text) & words(posting_text)
+    return sorted(common, key=lambda w: (-len(w), w))[:limit]
+
+
+@st.cache_data(show_spinner=False)
+def load_all(path: str, mtime: float):
+    # Many postings are the same ad posted again. Keep one copy and remember how many there were.
+    seen, unique = {}, []
+    for p in load_postings(path):
+        # Same title, employer and wording, ignoring numbers, case and punctuation.
+        text = re.sub(r"[^a-z]+", " ", re.sub(r"\d+", " ", p["description"].lower())).strip()
+        key = (p["title"].strip().lower(), p["employer"], text)
+        if key in seen:
+            seen[key]["copies"] += 1
+        else:
+            p["copies"] = 1
+            seen[key] = p
+            unique.append(p)
+    return unique
+
+
+st.set_page_config(page_title="Saskatchewan job matcher", layout="wide")
+st.title("Saskatchewan public-sector job matcher")
+st.caption(
+    "Upload your resume to see open postings ranked by how closely their text matches it. "
+    "This is a keyword-similarity score, not a hiring decision. Your resume is not stored."
+)
+
+if not POSTINGS_PATH.exists():
+    st.error(
+        f"No postings file found at {POSTINGS_PATH}. "
+        "Run `python3 matcher/export_matcher_postings.py` from sk-jobs-pipeline/ first."
+    )
+    st.stop()
+
+postings = load_all(str(POSTINGS_PATH), POSTINGS_PATH.stat().st_mtime)
+
+with st.sidebar:
+    st.header("Options")
+    top_n = st.slider("Number of matches", 5, 30, 10)
+    balance = st.checkbox(
+        "Balance across job families",
+        value=False,
+        help="Rescales scores within each job family so one large family does not fill the list.",
+    )
+    use_cap = st.checkbox("Limit results per employer", value=False)
+    cap = st.slider("Max results per employer", 1, 10, 3) if use_cap else None
+    st.caption(f"{len(postings):,} open postings loaded")
+
+upload = st.file_uploader("Resume (PDF or plain text)", type=["pdf", "txt", "md"])
+
+if upload is None:
+    st.info("Upload a resume to see matches.")
+    st.stop()
+
+try:
+    resume_text = read_resume(upload)
+except Exception as exc:  # unreadable or encrypted file
+    st.error(f"Could not read that file ({type(exc).__name__}). Try a text-based PDF or a .txt file.")
+    st.stop()
+
+if len(resume_text.strip()) < 100:
+    st.warning(
+        "Very little text was found in this file. Scanned PDFs have no text layer. "
+        "Paste or upload the resume as a text file instead."
+    )
+    st.stop()
+
+with st.spinner("Matching..."):
+    results = rank(resume_text, postings, top_n=top_n, balance=balance, cap=cap)
+
+st.subheader(f"Top {len(results)} matches")
+for i, (p, score) in enumerate(results, start=1):
+    terms = shared_terms(resume_text, f"{p['title']} {p['description']}")
+    with st.container(border=True):
+        left, right = st.columns([4, 1])
+        copies = f" · posted {p['copies']} times" if p.get("copies", 1) > 1 else ""
+        left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
+        right.metric("Score", f"{score:.2f}")
+        if terms:
+            st.caption("Shared terms: " + ", ".join(terms))
+        else:
+            st.caption("No shared terms found in the posting text.")
+        with st.expander("Posting excerpt"):
+            st.write(p["description"][:1500] + ("..." if len(p["description"]) > 1500 else ""))
