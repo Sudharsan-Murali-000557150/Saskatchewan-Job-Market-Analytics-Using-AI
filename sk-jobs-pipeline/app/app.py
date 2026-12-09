@@ -66,11 +66,11 @@ def dial_html(ratio: float, number: str) -> str:
     end_y = cy - r * math.sin(math.pi * ratio)
     needle_x = cx - 36 * math.cos(math.pi * ratio)
     needle_y = cy - 36 * math.sin(math.pi * ratio)
-    colour = "#2e9e5b" if ratio >= 0.8 else "#e0a100" if ratio >= 0.5 else "#8a8f98"
+    colour = "#0071e3" if ratio >= 0.5 else "#8e8e93"
     arc_bg = f"M {cx - r} {cy} A {r} {r} 0 0 1 {cx + r} {cy}"
     arc_fg = f"M {cx - r} {cy} A {r} {r} 0 0 1 {end_x:.1f} {end_y:.1f}" if ratio > 0 else ""
     return (
-        '<svg width="120" height="78" viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg">'
+        '<svg width="120" height="78" viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
         f'<path d="{arc_bg}" fill="none" stroke="#d9dce1" stroke-width="10" stroke-linecap="round"/>'
         f'<path d="{arc_fg}" fill="none" stroke="{colour}" stroke-width="10" stroke-linecap="round"/>'
         f'<line x1="{cx}" y1="{cy}" x2="{needle_x:.1f}" y2="{needle_y:.1f}" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>'
@@ -129,7 +129,46 @@ def load_all(path: str, mtime: float):
 
 
 st.set_page_config(page_title="Saskatchewan job matcher", layout="wide")
-st.title("Saskatchewan public-sector job matcher")
+APPLE_CSS = """
+<style>
+/* Apple-style: system font, light neutral background, white rounded cards, one blue accent,
+   pill buttons, large bold headline, soft shadows, little visual clutter. */
+html, body, .stApp, .stMarkdown, button, input, textarea {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif !important;
+}
+.stApp { background: #f5f5f7; color: #1d1d1f; }
+.block-container { max-width: 980px; padding-top: 3rem; padding-bottom: 4rem; }
+h1 { font-size: 2.9rem !important; font-weight: 700 !important; letter-spacing: -0.035em !important; line-height: 1.05 !important; color: #1d1d1f; }
+h2, h3 { font-weight: 600 !important; letter-spacing: -0.02em !important; color: #1d1d1f; }
+[data-testid="stSidebar"] { background: #fbfbfd; border-right: 1px solid #e5e5ea; }
+[data-testid="stSidebar"] h2 { font-size: 1.05rem !important; }
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff; border: none !important; border-radius: 18px !important;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    padding: 1.1rem 1.4rem !important; margin-bottom: 0.9rem;
+}
+.stButton > button {
+    border-radius: 980px; background: #0071e3; color: #ffffff; border: none;
+    padding: 0.45rem 1.1rem; font-weight: 500; transition: background 0.2s ease;
+}
+.stButton > button:hover { background: #0077ed; color: #ffffff; border: none; }
+.stButton > button:focus:not(:active) { box-shadow: 0 0 0 4px rgba(0,113,227,0.25); color: #ffffff; }
+[data-testid="stFileUploader"] section {
+    background: #ffffff; border: 1.5px dashed #c7c7cc; border-radius: 18px;
+}
+[data-testid="stExpander"] {
+    background: #ffffff; border: none !important; border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+[data-testid="stCaptionContainer"], .stCaption, small { color: #6e6e73 !important; }
+a { color: #0071e3 !important; text-decoration: none; }
+a:hover { text-decoration: underline; }
+[data-baseweb="select"] > div, [data-baseweb="input"] > div { border-radius: 10px !important; }
+#MainMenu, footer { visibility: hidden; }
+</style>
+"""
+st.markdown(APPLE_CSS, unsafe_allow_html=True)
+st.title("Find your fit in Saskatchewan public-sector jobs")
 st.caption(
     "Upload your resume to see open postings ranked by how closely their text matches it. "
     "This is a keyword-similarity score, not a hiring decision. Your resume is not stored."
@@ -260,7 +299,7 @@ score_label = "Relative score" if balance else "Score"
 resume_skills = skills_in(resume_text)
 term_idx = term_index(str(POSTINGS_PATH), POSTINGS_PATH.stat().st_mtime)
 
-st.subheader(f"Top {len(results)} matches")
+st.markdown(f"### Top {len(results)} matches")
 for i, (p, score) in enumerate(results, start=1):
     terms = shared_terms(resume_text, f"{p['title']} {p['description']}")
     copies = f" · posted {p['copies']} times" if p.get("copies", 1) > 1 else ""
