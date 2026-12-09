@@ -164,7 +164,7 @@ The matcher ranks postings by TF-IDF cosine similarity to the resume text (the b
 
 Results and limitations: [Docs/resume_matcher_results.md](Docs/resume_matcher_results.md). Fine-tuned model comparison: `sk-jobs-pipeline/Models/Model_Comparison.ipynb` (run on Colab).
 
-Run from `sk-jobs-pipeline/`:
+Run from `sk-jobs-pipeline/`. On Windows, use `python` instead of `python3`, and `\` in paths.
 
 ```bash
 pip install -r requirements.txt
@@ -172,12 +172,12 @@ python matcher/generate_resumes.py                          # 84 synthetic resum
 python matcher/export_matcher_postings.py                   # open postings from sk_jobs.postings -> data/postings.jsonl (needs MONGODB_URI)
 python matcher/make_pairs.py data/resumes data/postings.jsonl data/pairs.csv 20   # candidate pairs for labeling
 python matcher/matcher.py data/resumes/R001.txt data/postings.jsonl 10 --balance  # rank postings for one resume
-python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --balance  # score against adjudicated labels
-python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --max-df 0.3  # option: drop common words
-python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --title-boost 0.1  # option: title match
+python matcher/evaluate.py ../Docs/labels_llm.csv data/resumes data/postings.jsonl --balance  # score against the labels
+python matcher/evaluate.py ../Docs/labels_llm.csv data/resumes data/postings.jsonl --max-df 0.3  # option: drop common words
+python matcher/evaluate.py ../Docs/labels_llm.csv data/resumes data/postings.jsonl --title-boost 0.1  # option: title match
 ```
 
-`labels.csv` columns: `resume_id, posting_id, score` (0–3). Keep `data/resumes/metadata.csv` away from raters.
+The labels are `Docs/labels_llm.csv` (300 pairs, columns `resume_id, posting_id, score` on a 0–3 scale, all scored by the assistant as the single rater). The commands above run from `sk-jobs-pipeline/`, so the labels path starts with `../`. Keep `data/resumes/metadata.csv` away from raters.
 
 ### Web page
 
@@ -185,8 +185,8 @@ python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --title-b
 
 ```bash
 cd sk-jobs-pipeline
-python3 matcher/export_matcher_postings.py    # needs data/postings.jsonl first
-python3 -m streamlit run app/app.py
+python matcher/export_matcher_postings.py       # writes data/postings.jsonl (needs MONGODB_URI)
+python -m streamlit run app/app.py
 ```
 
 Set `MATCHER_POSTINGS=/path/to/postings.jsonl` to use another file.
