@@ -267,13 +267,15 @@ for i, (p, score) in enumerate(results, start=1):
     with st.container(border=True):
         left, right = st.columns([4, 1])
         left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
-        right.caption(score_label)
         # Gauge: this result as a share of the best result in the list. The raw scores are small
         # keyword-overlap values, so a fixed 0-1 scale would look nearly empty.
         best = results[0][1] if results else 0
         ratio = min(score / best, 1.0) if best > 0 else 0.0
-        right.markdown(dial_html(ratio, f"{ratio:.0%}"), unsafe_allow_html=True)
-        right.caption(f"{score_label} {score:.3f}")
+        right.markdown(
+            f'<div style="text-align:left;margin-top:-0.5rem">{dial_html(ratio, f"{ratio:.0%}")}'
+            f'<div style="font-size:0.85rem;color:#6b7078;margin-top:-0.4rem">{score_label}: {score:.3f}</div></div>',
+            unsafe_allow_html=True,
+        )
         url = p.get("url", "")
         if url.startswith("http"):
             left.markdown(f"[View posting]({url})")
