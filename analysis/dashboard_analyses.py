@@ -8,12 +8,16 @@ GitHub Pages site under data/) and writes CSV outputs:
     rq3_skill_pay_associations.csv regression of log hourly pay on each skill, with family,
                                    employer and education controls (associations, not premiums)
     rq4_weekly_flow.csv            postings opened and closed per week
+    rq2_location_pay.csv           pay difference by city vs Saskatoon, controlled for family and employer
+                                   (cities with at least 30 postings)
+    rq2_experience.csv             if --descriptions is given: skill tags by stated years of experience
     rq5_role_profiles.csv          core skills (in at least 40% of a family's tagged postings)
     rq5_resume_gap.csv             if --resume is given: core skills a resume does not show
 
 Usage:
     python analysis/dashboard_analyses.py --postings data/postings.json --skills data/skills.json --out analysis/out
     python analysis/dashboard_analyses.py ... --resume path/to/resume.txt
+    python analysis/dashboard_analyses.py ... --descriptions path/to/postings_with_text.jsonl
 
 Skill tags come from the keyword-based NLP step. Pay associations are not controlled for grade,
 experience or union scale, which the data does not hold.
@@ -83,6 +87,70 @@ def rq1(j, out):
 def rq2(df, out):
     df.groupby(["field", "type"], dropna=False).size().rename("postings").reset_index() \
         .to_csv(out / "rq2_type_by_field.csv", index=False)
+
+
+def rq2_location(df, out):
+    d = df.dropna(subset=["city", "pay", "field", "source"]).copy()
+    d = d[d["pay"] > 0]
+    d["lp"] = np.log(d["pay"].astype(float))
+    counts = d["city"].value_counts()
+    cities = list(counts[counts >= MIN_GROUP + 10].index)  # 30 or more postings
+    d = d[d["city"].isin(cities)]
+    base = counts.index[0]  # largest city is the reference
+    others = [c for c in cities if c != base]
+    C = pd.get_dummies(d["city"], dtype=float)[others].values
+    F = pd.get_dummies(d["field"], drop_first=True, dtype=float).values
+    E = pd.get_dummies(d["source"], drop_first=True, dtype=float).values
+    X = np.column_stack([np.ones(len(d)), C, F, E])
+    y = d["lp"].values
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    r = y - X @ beta
+    XtX = np.linalg.inv(X.T @ X)
+    V = XtX @ ((X * r[:, None] ** 2).T @ X) @ XtX * len(y) / (len(y) - X.shape[1])
+    se = np.sqrt(np.diag(V))
+    rows = []
+    for i, c in enumerate(others, start=1):
+        b = beta[i]
+        rows.append({"city": c, "postings": int((d["city"] == c).sum()),
+                     "vs_reference_pct": round((math.exp(b) - 1) * 100, 1),
+                     "ci_low_pct": round((math.exp(b - 1.96 * se[i]) - 1) * 100, 1),
+                     "ci_high_pct": round((math.exp(b + 1.96 * se[i]) - 1) * 100, 1)})
+    pd.DataFrame(rows).sort_values("postings", ascending=False) \
+        .to_csv(out / "rq2_location_pay.csv", index=False)
+    return base
+
+
+YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:or more\s*)?(?:years|yrs)\b", re.I)
+
+
+def rq2_experience(descriptions: Path, sk: pd.DataFrame, out):
+    """Stated years of experience from posting text (the published files have no such field).
+
+    Only about 6% of postings state a number of years, so this is descriptive only.
+    """
+    rows = []
+    for line in descriptions.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        ys = [int(m.group(1)) for m in YEARS.finditer(rec.get("description") or "")]
+        ys = [y for y in ys if 0 <= y <= 30]
+        rows.append({"id": rec["posting_id"], "years": max(ys) if ys else None})
+    e = pd.DataFrame(rows)
+    e["band"] = pd.cut(e["years"], [-1, 2, 5, 99], labels=["0-2 years", "3-5 years", "6+ years"]) \
+        .astype(object).fillna("not stated")
+    j = e.merge(sk, on="id", how="inner")
+    out_rows = []
+    for band, g in j.groupby("band"):
+        n = len(g)
+        out_rows.append({
+            "band": band, "postings_with_skills": n,
+            "postings_in_text": int((e["band"] == band).sum()),
+            "mean_skill_tags": round(g["skills"].map(len).mean(), 2) if n else None,
+            "share_leadership": round(g["skills"].map(lambda s: "Leadership" in s).mean(), 3) if n else None,
+            "share_supervision": round(g["skills"].map(lambda s: "Supervision" in s).mean(), 3) if n else None,
+        })
+    pd.DataFrame(out_rows).to_csv(out / "rq2_experience.csv", index=False)
 
 
 def rq3(j, out):
@@ -157,6 +225,7 @@ def main():
     ap.add_argument("--skills", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=Path("analysis/out"))
     ap.add_argument("--resume", type=Path, help="optional resume text file for the RQ5 gap check")
+    ap.add_argument("--descriptions", type=Path, help="JSON lines with posting_id and description (for RQ2 experience)")
     ap.add_argument("--family", help="job family to check the resume against (required with --resume)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -165,6 +234,9 @@ def main():
     j = df.merge(sk, on="id", how="inner")
     rq1(j, args.out)
     rq2(df, args.out)
+    rq2_location(df, args.out)
+    if args.descriptions:
+        rq2_experience(args.descriptions, sk, args.out)
     rq3(j, args.out)
     rq4(df, args.out)
     profile, rows = profiles(j)
