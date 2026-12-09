@@ -10,6 +10,8 @@ Set MATCHER_POSTINGS to use a different file.
 Privacy: the uploaded resume is read into memory for this request only.
 It is not saved, logged, or sent to any online service.
 """
+import csv
+import io
 import os
 import re
 import sys
@@ -50,6 +52,15 @@ def shared_terms(resume_text: str, posting_text: str, limit: int = 8) -> list[st
     words = lambda t: {w for w in re.findall(r"[a-z][a-z+#.]{2,}", t.lower()) if w not in STOP}
     common = words(resume_text) & words(posting_text)
     return sorted(common, key=lambda w: (-len(w), w))[:limit]
+
+
+YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:or more\s*)?(?:years|yrs)\b", re.I)
+
+
+def years_mentioned(text: str) -> list[int]:
+    # Every "N years" / "N+ years" in the text. A heuristic: it also catches years of study or of a
+    # single skill, so the page shows the numbers and does not treat them as a verdict.
+    return [int(m) for m in YEARS.findall(text) if int(m) <= 40]
 
 
 @st.cache_data(show_spinner=False)
@@ -119,17 +130,41 @@ if len(resume_text.strip()) < 100:
 with st.spinner("Matching..."):
     results = rank(resume_text, postings, top_n=top_n, balance=balance, cap=cap)
 
+resume_years = years_mentioned(resume_text)
+score_label = "Relative score" if balance else "Score"
+score_help = (
+    "Scores are rescaled within each job family, so 1.000 means the best match in that family, "
+    "not a perfect match." if balance else "Similarity of the resume and posting text. Higher is closer."
+)
+
 st.subheader(f"Top {len(results)} matches")
 for i, (p, score) in enumerate(results, start=1):
     terms = shared_terms(resume_text, f"{p['title']} {p['description']}")
+    copies = f" · posted {p['copies']} times" if p.get("copies", 1) > 1 else ""
     with st.container(border=True):
         left, right = st.columns([4, 1])
-        copies = f" · posted {p['copies']} times" if p.get("copies", 1) > 1 else ""
         left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
-        right.metric("Score", f"{score:.3f}")
+        right.metric(score_label, f"{score:.3f}", help=score_help)
+        url = p.get("url", "")
+        if url.startswith("http"):
+            left.markdown(f"[View posting]({url})")
         if terms:
             st.caption("Shared terms: " + ", ".join(terms))
         else:
             st.caption("No shared terms found in the posting text.")
+        posting_years = years_mentioned(p["description"])
+        if posting_years and (not resume_years or max(resume_years) < min(posting_years)):
+            shown = f"{max(resume_years)} years" if resume_years else "no years mentioned"
+            st.warning(
+                f"Experience check: the posting mentions {min(posting_years)}+ years; "
+                f"the resume mentions {shown}. Check this before applying."
+            )
         with st.expander("Posting excerpt"):
             st.write(p["description"][:1500] + ("..." if len(p["description"]) > 1500 else ""))
+
+buf = io.StringIO()
+writer = csv.writer(buf)
+writer.writerow(["rank", "title", "employer", "job_family", "score", "posted_copies", "url"])
+for i, (p, score) in enumerate(results, start=1):
+    writer.writerow([i, p["title"], p["employer"], p["job_family"], f"{score:.3f}", p.get("copies", 1), p.get("url", "")])
+st.download_button("Download these matches (CSV)", buf.getvalue(), file_name="matches.csv", mime="text/csv")
