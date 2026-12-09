@@ -24,14 +24,14 @@ Home > New measure (on `fact_postings`), one at a time, from `powerbi/measures.d
 
 | Page | Visuals |
 |---|---|
-| Page 1 | Postings by field (column). Median hourly pay by field |
+| Page 1 | KPI cards: Postings, Open postings, Median hourly pay, Avg days listed, Closing in 14 days. Postings by field (column). Median hourly pay by field |
 | Page 2 | Open postings by field. Open postings by city |
 | Page 3 | Pay by field: Median, Pay P25 and Pay P75 |
 | Page 4 | Avg days listed by field. Closing in 14 days |
-| Page 5 | Skill share by skill_name (all skills, sorted; format as percentage) |
-| Page 6 | Table of postings: source, city, field, pay, closing_date, job_url (date hierarchy and totals need tidying) |
+| Page 5 | Skill share by skill_name (all skills, sorted; percentage format) |
+| Page 6 | Table of postings: title, source, city, pay, closing_date, job_url |
 
-Still open: cards for the headline totals, a weekly line of first_seen, slicers for family and employer, and a top-12 filter on the skill chart.
+Still open: a weekly line of postings by first_seen, slicers for field and source, and a top-12 visual filter on the skill chart.
 
 ## 4. Refresh
 
