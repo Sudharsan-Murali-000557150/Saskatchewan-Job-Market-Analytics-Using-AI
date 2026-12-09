@@ -54,6 +54,29 @@ def shared_terms(resume_text: str, posting_text: str, limit: int = 8) -> list[st
     return sorted(common, key=lambda w: (-len(w), w))[:limit]
 
 
+def dial_html(ratio: float, number: str) -> str:
+    # Car-style semicircle dial. ratio (0-1) sets the needle and the filled arc.
+    import math
+    ratio = max(0.0, min(1.0, ratio))
+    cx, cy, r = 60, 58, 46
+    end_x = cx - r * math.cos(math.pi * ratio)
+    end_y = cy - r * math.sin(math.pi * ratio)
+    needle_x = cx - 36 * math.cos(math.pi * ratio)
+    needle_y = cy - 36 * math.sin(math.pi * ratio)
+    colour = "#2e9e5b" if ratio >= 0.8 else "#e0a100" if ratio >= 0.5 else "#8a8f98"
+    arc_bg = f"M {cx - r} {cy} A {r} {r} 0 0 1 {cx + r} {cy}"
+    arc_fg = f"M {cx - r} {cy} A {r} {r} 0 0 1 {end_x:.1f} {end_y:.1f}" if ratio > 0 else ""
+    return (
+        '<svg width="120" height="78" viewBox="0 0 120 78" xmlns="http://www.w3.org/2000/svg">'
+        f'<path d="{arc_bg}" fill="none" stroke="#d9dce1" stroke-width="10" stroke-linecap="round"/>'
+        f'<path d="{arc_fg}" fill="none" stroke="{colour}" stroke-width="10" stroke-linecap="round"/>'
+        f'<line x1="{cx}" y1="{cy}" x2="{needle_x:.1f}" y2="{needle_y:.1f}" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="4" fill="#333"/>'
+        f'<text x="{cx}" y="{cy + 16}" text-anchor="middle" font-size="12" font-family="sans-serif" fill="#333">{number}</text>'
+        '</svg>'
+    )
+
+
 YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:or more\s*)?(?:years|yrs)\b", re.I)
 
 
@@ -132,10 +155,6 @@ with st.spinner("Matching..."):
 
 resume_years = years_mentioned(resume_text)
 score_label = "Relative score" if balance else "Score"
-score_help = (
-    "Scores are rescaled within each job family, so 1.000 means the best match in that family, "
-    "not a perfect match." if balance else "Similarity of the resume and posting text. Higher is closer."
-)
 
 st.subheader(f"Top {len(results)} matches")
 for i, (p, score) in enumerate(results, start=1):
@@ -144,12 +163,13 @@ for i, (p, score) in enumerate(results, start=1):
     with st.container(border=True):
         left, right = st.columns([4, 1])
         left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
-        right.metric(score_label, f"{score:.3f}", help=score_help)
+        right.caption(score_label)
         # Gauge: this result as a share of the best result in the list. The raw scores are small
         # keyword-overlap values, so a fixed 0-1 scale would look nearly empty.
         best = results[0][1] if results else 0
         ratio = min(score / best, 1.0) if best > 0 else 0.0
-        right.progress(ratio, text=f"{ratio:.0%} of the best match here")
+        right.markdown(dial_html(ratio, f"{ratio:.0%}"), unsafe_allow_html=True)
+        right.caption(f"{score_label} {score:.3f}")
         url = p.get("url", "")
         if url.startswith("http"):
             left.markdown(f"[View posting]({url})")
