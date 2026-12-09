@@ -1,7 +1,7 @@
 """Export open postings from MongoDB into the JSON Lines format the matcher reads.
 
 Reads sk_jobs.postings (the scraper's collection) and writes one JSON object per line:
-    posting_id, title, description, employer, job_family, source, status
+    posting_id, title, description, employer, job_family, source, status, url, closing_date, posting_date
 
 Usage (from sk-jobs-pipeline/):
     python matcher/export_matcher_postings.py                  # open postings only
@@ -73,6 +73,9 @@ def main():
                 ),
                 "source": doc.get("Source") or "",
                 "status": doc.get("status") or "",
+                "url": doc.get("Job_URL") or "",
+                "closing_date": doc.get("Closing_Date") or "",
+                "posting_date": doc.get("Posting_Date") or "",
             }
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
             count += 1

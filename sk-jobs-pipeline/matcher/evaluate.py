@@ -2,6 +2,10 @@
 
 Usage:
     python3 -I evaluate.py LABELS_CSV RESUMES_DIR POSTINGS_FILE [--balance] [--cap N] [--k 10]
+                           [--max-df 0.3] [--title-boost 0.1]
+
+    --max-df: ignore words in more than this share of ALL postings (word frequencies come from them)
+    --title-boost: add this much times the share of title words found in the resume
 
 LABELS_CSV columns: resume_id, posting_id, score (0-3, already adjudicated).
 For each resume, the matcher ranks ONLY the postings that were labeled for it,
@@ -46,6 +50,8 @@ def main():
     balance = "--balance" in flags
     cap = int(flags[flags.index("--cap") + 1]) if "--cap" in flags else None
     k = int(flags[flags.index("--k") + 1]) if "--k" in flags else 10
+    max_df = float(flags[flags.index("--max-df") + 1]) if "--max-df" in flags else None
+    title_boost = float(flags[flags.index("--title-boost") + 1]) if "--title-boost" in flags else 0.0
 
     postings = {p["posting_id"]: p for p in load_postings(postings_path)}
     meta = {}
@@ -70,7 +76,9 @@ def main():
             continue
         text = open(resume_path, encoding="utf-8").read()
         candidates = [postings[pid] for pid in judged if pid in postings]
-        ranked = rank(text, candidates, top_n=len(candidates), balance=balance, cap=cap)
+        ranked = rank(text, candidates, top_n=len(candidates), balance=balance, cap=cap,
+                      max_df=max_df, title_boost=title_boost,
+                      fit_on=list(postings.values()) if max_df else None)
         ranked_gains = [judged[p["posting_id"]] for p, _ in ranked]
         all_gains = list(judged.values())
 
@@ -98,6 +106,7 @@ def main():
     lo, hi = boots[int(0.025 * len(boots))], boots[int(0.975 * len(boots))]
 
     tag = ("balance" if balance else "baseline") + (f", cap={cap}" if cap else "")
+    tag += (f", max_df={max_df}" if max_df else "") + (f", title_boost={title_boost}" if title_boost else "")
     print(f"matcher: {tag}   resumes: {n_res}")
     print(f"nDCG@{k}: {mean_ndcg:.3f}  (95% CI {lo:.3f}-{hi:.3f})")
     print(f"MRR: {sum(mrr_vals)/n_res:.3f}   P@5: {sum(p5_vals)/n_res:.3f}   P@10: {sum(p10_vals)/n_res:.3f}")

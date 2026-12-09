@@ -14,6 +14,7 @@ not tuned on the hold-out labels.
 """
 import csv
 import json
+import re
 import sys
 from collections import defaultdict
 
@@ -33,12 +34,32 @@ def load_postings(path):
     return rows
 
 
-def rank(resume_text, postings, top_n=20, balance=False, cap=None):
-    """Return a list of (posting, score) for one resume."""
+TOKEN = re.compile(r"[a-z][a-z+#.]{2,}")
+
+
+def rank(resume_text, postings, top_n=20, balance=False, cap=None,
+         max_df=None, title_boost=0.0, fit_on=None):
+    """Return a list of (posting, score) for one resume.
+
+    Defaults reproduce the baseline that evaluate.py grades.
+    max_df:      ignore words that appear in more than this share of postings (0-1). Needs fit_on
+                 to be the full posting list; otherwise the share is taken over the candidates only.
+    title_boost: add this much times the share of posting-title words that also appear in the resume.
+    fit_on:      postings used to learn word frequencies (default: the postings being ranked).
+    """
     corpus = [f"{p['title']} {p['description']}" for p in postings] + [resume_text]
-    vec = TfidfVectorizer(stop_words="english", sublinear_tf=True, ngram_range=(1, 2))
-    mat = vec.fit_transform(corpus)
+    fit_corpus = [f"{p['title']} {p['description']}" for p in (fit_on or postings)]
+    vec = TfidfVectorizer(stop_words="english", sublinear_tf=True, ngram_range=(1, 2),
+                          max_df=max_df if max_df else 1.0)
+    vec.fit(fit_corpus + [resume_text])
+    mat = vec.transform(corpus)
     sims = cosine_similarity(mat[-1], mat[:-1])[0]
+    if title_boost:
+        resume_words = set(TOKEN.findall(resume_text.lower()))
+        for i, p in enumerate(postings):
+            title_words = set(TOKEN.findall(p["title"].lower()))
+            if title_words:
+                sims[i] += title_boost * len(title_words & resume_words) / len(title_words)
     scored = list(zip(postings, sims.tolist()))
 
     if balance:
