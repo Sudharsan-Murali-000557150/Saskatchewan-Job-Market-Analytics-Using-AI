@@ -32,6 +32,9 @@ a an and are as at be been but by can for from has have in into is it its of on 
 this to was we were will with you your who what when where which other such more also all any each
 must should may new work working experience years year role team skills ability including using use
 good strong knowledge understanding plus preferred required applicants apply position employer
+saskatchewan university scheduled scheduling union days education reporting documentation transaction
+building automating process processes support services service client clients department ministry branch
+government public sector province provincial canada candidate candidates duties responsibilities
 """.split())
 
 
@@ -90,7 +93,7 @@ with st.sidebar:
         value=False,
         help="Rescales scores within each job family so one large family does not fill the list.",
     )
-    use_cap = st.checkbox("Limit results per employer", value=False)
+    use_cap = st.checkbox("Limit results per employer", value=True)
     cap = st.slider("Max results per employer", 1, 10, 3) if use_cap else None
     st.caption(f"{len(postings):,} open postings loaded")
 
@@ -123,7 +126,7 @@ for i, (p, score) in enumerate(results, start=1):
         left, right = st.columns([4, 1])
         copies = f" · posted {p['copies']} times" if p.get("copies", 1) > 1 else ""
         left.markdown(f"**{i}. {p['title']}**  \n{p['employer']} · {p['job_family']}{copies}")
-        right.metric("Score", f"{score:.2f}")
+        right.metric("Score", f"{score:.3f}")
         if terms:
             st.caption("Shared terms: " + ", ".join(terms))
         else:
