@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "matcher"))
 
 from matcher import load_postings, rank  # noqa: E402
+from skills import skills_in  # noqa: E402
 
 DEFAULT_POSTINGS = ROOT / "data" / "postings.jsonl"
 POSTINGS_PATH = Path(os.environ.get("MATCHER_POSTINGS", DEFAULT_POSTINGS))
@@ -129,6 +130,25 @@ with st.sidebar:
     )
     use_cap = st.checkbox("Limit results per employer", value=True)
     cap = st.slider("Max results per employer", 1, 10, 3) if use_cap else None
+
+    st.subheader("Filters")
+    families = sorted({p["job_family"] for p in postings})
+    chosen_families = st.multiselect("Job family", families, default=families)
+    title_query = st.text_input("Title contains", "").strip().lower()
+    my_years = st.number_input("My years of experience (0 = use the resume)", 0, 40, 0)
+    hide_too_senior = st.checkbox("Hide postings asking for more experience than I have", value=False)
+
+    st.subheader("Experimental (off by default)")
+    ignore_common = st.checkbox(
+        "Ignore words common to most postings",
+        value=False,
+        help="Drops words that appear in more than 30% of postings, such as boilerplate.",
+    )
+    title_boost = st.checkbox(
+        "Boost postings whose title matches my resume",
+        value=False,
+        help="Adds a small score when the posting's title words appear in the resume.",
+    )
     st.caption(f"{len(postings):,} open postings loaded")
 
 upload = st.file_uploader("Resume (PDF or plain text)", type=["pdf", "txt", "md"])
@@ -150,11 +170,39 @@ if len(resume_text.strip()) < 100:
     )
     st.stop()
 
-with st.spinner("Matching..."):
-    results = rank(resume_text, postings, top_n=top_n, balance=balance, cap=cap)
-
 resume_years = years_mentioned(resume_text)
+years_for_filter = my_years if my_years > 0 else (max(resume_years) if resume_years else None)
+
+candidates = [p for p in postings if p["job_family"] in chosen_families]
+if title_query:
+    candidates = [p for p in candidates if title_query in p["title"].lower()]
+hidden_senior = 0
+if hide_too_senior and years_for_filter is not None:
+    kept = []
+    for p in candidates:
+        asks = years_mentioned(p["description"])
+        if asks and min(asks) > years_for_filter:
+            hidden_senior += 1
+        else:
+            kept.append(p)
+    candidates = kept
+
+if not candidates:
+    st.warning("No postings match these filters. Widen the job family or title filter.")
+    st.stop()
+
+with st.spinner("Matching..."):
+    results = rank(
+        resume_text, candidates, top_n=top_n, balance=balance, cap=cap,
+        max_df=0.3 if ignore_common else None,
+        title_boost=0.1 if title_boost else 0.0,
+        fit_on=postings if ignore_common else None,   # word frequencies come from all postings
+    )
+
+if hidden_senior:
+    st.info(f"{hidden_senior} postings hidden because they ask for more experience than you have.")
 score_label = "Relative score" if balance else "Score"
+resume_skills = skills_in(resume_text)
 
 st.subheader(f"Top {len(results)} matches")
 for i, (p, score) in enumerate(results, start=1):
@@ -177,6 +225,13 @@ for i, (p, score) in enumerate(results, start=1):
             st.caption("Shared terms: " + ", ".join(terms))
         else:
             st.caption("No shared terms found in the posting text.")
+        posting_skills = skills_in(f"{p['title']} {p['description']}")
+        have = sorted(posting_skills & resume_skills)
+        missing = sorted(posting_skills - resume_skills)
+        if have:
+            st.caption("Skills in your resume that this posting asks for: " + ", ".join(have))
+        if missing:
+            st.caption("Posting also mentions (not in your resume): " + ", ".join(missing))
         posting_years = years_mentioned(p["description"])
         if posting_years and (not resume_years or max(resume_years) < min(posting_years)):
             shown = f"{max(resume_years)} years" if resume_years else "no years mentioned"

@@ -153,11 +153,13 @@ python test_model.py posting.txt
 
 `lora_sk_jobs.zip` in the same release holds just the LoRA adapter, for further training or re-exporting.
 
-## Resume matcher (in progress)
+## Resume matcher
 
 `sk-jobs-pipeline/matcher/` holds the resume-to-posting matcher and its evaluation. Plan and labeling guide: [Docs/labeling_guide.md](Docs/labeling_guide.md).
 
-The matcher currently uses a TF-IDF baseline. It can rebalance scores within each job family and cap results per employer, to counter the Health Authority share. Labels and results are not in the repo yet.
+The matcher ranks postings by TF-IDF cosine similarity to the resume text (the baseline). Options: rebalance scores within each job family, cap results per employer (to counter the Health Authority share), ignore words common to most postings, and boost postings whose titles match the resume. The baseline is what `evaluate.py` grades; the options are compared against it, not tuned on the labels.
+
+Results and limitations: [Docs/resume_matcher_results.md](Docs/resume_matcher_results.md). Fine-tuned model comparison: `sk-jobs-pipeline/Models/Model_Comparison.ipynb` (run on Colab).
 
 Run from `sk-jobs-pipeline/`:
 
@@ -168,6 +170,8 @@ python matcher/export_matcher_postings.py                   # open postings from
 python matcher/make_pairs.py data/resumes data/postings.jsonl data/pairs.csv 20   # candidate pairs for labeling
 python matcher/matcher.py data/resumes/R001.txt data/postings.jsonl 10 --balance  # rank postings for one resume
 python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --balance  # score against adjudicated labels
+python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --max-df 0.3  # option: drop common words
+python matcher/evaluate.py labels.csv data/resumes data/postings.jsonl --title-boost 0.1  # option: title match
 ```
 
 `labels.csv` columns: `resume_id, posting_id, score` (0–3). Keep `data/resumes/metadata.csv` away from raters.
@@ -182,7 +186,17 @@ python3 matcher/export_matcher_postings.py    # needs data/postings.jsonl first
 python3 -m streamlit run app/app.py
 ```
 
-Set `MATCHER_POSTINGS=/path/to/postings.jsonl` to use another file. The page uses the TF-IDF matcher. The fine-tuned model is not part of it yet.
+Set `MATCHER_POSTINGS=/path/to/postings.jsonl` to use another file.
+
+What the page shows for each match:
+- the posting title, employer, job family and a link to the posting (the export includes the link);
+- a dial showing the score as a share of the best match in the list, with the score beside it;
+- shared terms, and the skills from `matcher/skills.py` that the resume and posting have in common, and skills the posting mentions that the resume does not;
+- a warning when the posting asks for more years of experience than the resume mentions (a rough pattern match, so check it before applying).
+
+Sidebar filters: job family, title text, your years of experience, and an option to hide postings that ask for more. Experimental options are off by default: ignore common words, and boost title matches. Results can be downloaded as CSV.
+
+Limits: the page ranks by vocabulary overlap, not by whether the applicant qualifies. The skill list is a curated keyword list, not the fine-tuned model. Uploaded resumes are read in memory and not stored.
 
 ## Roadmap
 
