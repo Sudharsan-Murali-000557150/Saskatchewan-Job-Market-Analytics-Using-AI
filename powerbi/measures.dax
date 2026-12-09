@@ -1,0 +1,65 @@
+// Power BI measures for the Saskatchewan job market report.
+// Create these on the fact_postings table (Home > New measure) unless a note says otherwise.
+// Before writing them, set date columns to Date type in Power Query: first_seen, closed_date, closing_date.
+
+Postings = COUNTROWS ( fact_postings )
+
+Open postings = CALCULATE ( [Postings], fact_postings[status] = "open" )
+
+Closed postings = CALCULATE ( [Postings], fact_postings[status] = "closed" )
+
+Median hourly pay = MEDIAN ( fact_postings[hourly_pay] )
+
+Pay P25 = PERCENTILE.INC ( fact_postings[hourly_pay], 0.25 )
+
+Pay P75 = PERCENTILE.INC ( fact_postings[hourly_pay], 0.75 )
+
+Pay coverage =
+DIVIDE (
+    CALCULATE ( [Postings], NOT ISBLANK ( fact_postings[hourly_pay] ) ),
+    [Postings]
+)
+
+Education stated share =
+DIVIDE (
+    CALCULATE ( [Postings], NOT ISBLANK ( fact_postings[education_key] ) ),
+    [Postings]
+)
+
+// Denominator for skill share: postings that have any skill tag, ignoring the skill slicer.
+Tagged postings =
+CALCULATE (
+    DISTINCTCOUNT ( bridge_posting_skill[posting_id] ),
+    REMOVEFILTERS ( dim_skill )
+)
+
+// Share of tagged postings that mention the skill(s) selected in dim_skill.
+// Put dim_skill[skill_name] on a bar chart and use this measure.
+Skill share =
+DIVIDE (
+    DISTINCTCOUNT ( bridge_posting_skill[posting_id] ),
+    [Tagged postings]
+)
+
+Skill postings = DISTINCTCOUNT ( bridge_posting_skill[posting_id] )
+
+// Average days a closed posting stayed listed (closed_date minus first_seen).
+Avg days listed =
+AVERAGEX (
+    FILTER ( fact_postings, fact_postings[status] = "closed" ),
+    DATEDIFF ( fact_postings[first_seen], fact_postings[closed_date], DAY )
+)
+
+// Open postings closing in the next 14 days, for the watch-list table.
+Closing in 14 days =
+CALCULATE (
+    [Open postings],
+    fact_postings[closing_date] >= TODAY (),
+    fact_postings[closing_date] <= TODAY () + 14
+)
+
+// Postings opened in the selected date range (use with a date slicer on first_seen).
+Opened in period = [Postings]
+
+// Pay premium is not a measure here: pay differences are associations and are reported
+// from the Python analysis (analysis/dashboard_analyses.py), not from a DAX comparison.
