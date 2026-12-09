@@ -26,7 +26,8 @@ This writes a star schema: `fact_postings` (one row per posting), dimension tabl
    - `dim_education[education_key]` to `fact_postings[education_key]`
    - `fact_postings[posting_id]` to `bridge_posting_skill[posting_id]`, filter from the fact table
    - `dim_skill[skill_key]` to `bridge_posting_skill[skill_key]`
-   - `fact_postings[posting_id]` to `bridge_posting_cert[posting_id]`, and `dim_cert` if you add one
+   - `fact_postings[posting_id]` to `bridge_posting_cert[posting_id]`, filter from the fact table
+   - `dim_cert[cert_key]` to `bridge_posting_cert[cert_key]`
 4. Home > New measure: paste each measure from `measures.dax`.
 
 ## 3. Pages (matching the GitHub Pages dashboard)
@@ -46,7 +47,7 @@ Power BI Desktop uses the CSV files as they are. To update, re-run the export sc
 
 ## Limits to show on the report
 
-- Pay appears on about 96% of postings in the snapshot, but the figures are advertised pay, not realized pay, and mostly set by grade. Pay differences are associations, not skill premiums.
+- Pay appears on about 96% of tracked postings (9,009 of 9,355), but the figures are advertised pay, not realized pay, and mostly set by grade. Pay differences are associations, not skill premiums.
 - Skill tags come from a keyword list with no measured precision.
 - Tracking started on 10 October 2026 (about nine weeks), so trends are short.
 - Postings measure advertised demand, not hires.

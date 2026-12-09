@@ -10,6 +10,7 @@ GitHub Pages site under data/) and writes CSV tables for Power BI Desktop:
     dim_type.csv              employment type key and name
     dim_skill.csv             skill key and name (from the NLP step)
     bridge_posting_skill.csv  posting to skill, many-to-many
+    dim_cert.csv              certification key and name
     bridge_posting_cert.csv   posting to certification, many-to-many
     dim_education.csv         education level key, name and order
 
@@ -85,12 +86,11 @@ def main():
     pd.DataFrame({"education_key": range(1, len(educations) + 1), "education_name": educations,
                   "education_order": range(1, len(educations) + 1)}).to_csv(args.out / "dim_education.csv", index=False)
 
-    skill_index = {name: i + 1 for i, name in enumerate(skills)}
-    cert_index = {name: i + 1 for i, name in enumerate(certs)}
     pairs_s, pairs_c, pairs_e = [], [], []
     for rid, skill_ids, cert_ids, edu in S["rows"]:
         pairs_s += [(rid, int(i) + 1) for i in skill_ids]
         pairs_c += [(rid, int(i) + 1) for i in cert_ids]
+    dim(certs, "cert_key", "cert_name").to_csv(args.out / "dim_cert.csv", index=False)
     pd.DataFrame(pairs_s, columns=["posting_id", "skill_key"]).to_csv(args.out / "bridge_posting_skill.csv", index=False)
     pd.DataFrame(pairs_c, columns=["posting_id", "cert_key"]).to_csv(args.out / "bridge_posting_cert.csv", index=False)
 
