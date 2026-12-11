@@ -20,9 +20,13 @@ T1 = Table.TransformColumns(T0, {
 }),
 T2 = Table.AddColumn(T1, "status", each if [closed] = null then "open" else "closed", type text),
 T3 = Table.RenameColumns(T2, {{"id", "posting_id"}, {"closed", "closed_date"}, {"closing", "closing_date"}, {"url", "job_url"}}),
-T4 = Table.SelectColumns(T3, {"posting_id", "title", "source", "field", "city", "type", "pay", "first_seen", "closed_date", "closing_date", "job_url", "status"})
+// first_seen_new: blank for postings already open when tracking began (the backfill week),
+// so the weekly line starts from genuinely new postings.
+T4 = Table.AddColumn(T3, "first_seen_new", each if [first_seen] = null or [first_seen] <= #date(2026, 10, 16) then null else [first_seen], type date),
+T5 = Table.SelectColumns(T4, {"posting_id", "title", "source", "field", "city", "type", "pay", "first_seen", "first_seen_new", "closed_date", "closing_date", "job_url", "status"}),
+T6 = Table.TransformColumnTypes(T5, {{"pay", type number}})
 in
-T4
+T6
 
 // ---- bridge_posting_skill ----
 let
