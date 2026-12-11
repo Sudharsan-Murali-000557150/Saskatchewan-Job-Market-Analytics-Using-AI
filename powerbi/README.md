@@ -31,7 +31,7 @@ Home > New measure (on `fact_postings`), one at a time, from `powerbi/measures.d
 | Page 5 | Skill share by skill_name, top 12 (visual filter), percentage format |
 | Page 6 | Table of postings: title, source, city, pay, closing_date, job_url |
 
-Finished layout is in the saved .pbix. Still open: takeaway titles on each chart, horizontal sorted pay bars on Page 3, and spacing between visuals on Pages 1 and 2.
+Finished layout is in the saved .pbix. Every chart has a takeaway title. Page 3 pay is horizontal bars sorted by median. Still open: spacing between the slicers and charts on Page 2.
 
 ## 4. Refresh
 
