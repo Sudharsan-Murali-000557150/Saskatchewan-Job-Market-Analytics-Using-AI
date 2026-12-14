@@ -37,9 +37,11 @@ Only each employer's public careers page is configured. API hosts, job boards an
 ```
 .github/workflows/daily-scrape.yml   daily scrape at 5:47 AM Saskatchewan time
 .github/workflows/dashboard.yml      rebuilds and publishes the dashboard after each scrape
+analysis/                            research-question analyses run on the published data (see Analyses)
 dashboard/                           the GitHub Pages dashboard (static HTML/CSS/JS + build_data.py)
-Docs/                                logic flowcharts: scraper, MongoDB, NLP
+Docs/                                logic flowcharts (scraper, MongoDB, NLP), labeling guide, matcher results, labelled pairs
 export_postings.py                   dump every MongoDB collection to local JSON
+powerbi/                             Power BI export script, DAX measures and Power Query (see Power BI)
 sk-jobs-pipeline/
   sk_jobs_scraper.py                 the scraper (all nine sources)
   sk_analytics.py                    shared rules: job field from title/category, hourly-equivalent pay
@@ -47,14 +49,19 @@ sk-jobs-pipeline/
   sk_jobs_profiling.ipynb            data profile, city review, quality flags, job families, reposts
   job_postings_nlp_1_skills.ipynb    text cleaning and skill / education / experience extraction
   eda_analysis_clean.ipynb           exploratory analysis and charts
+  app/app.py                         Streamlit resume-matcher page
+  matcher/                           resume matcher: baseline, options, pair builder, evaluation
   Models/
     Model_Training_and_Finetuning.ipynb   QLoRA fine-tuning and evaluation (runs on Colab)
     Model_Comparison.ipynb            trains model-v2 on a saved split, then compares it with base Qwen, Gemini and Claude (Colab)
     ModelFile                         Ollama model definition
     test_model.py                     run the local model on a posting
     posting.txt                       sample posting for test_model.py
+  .streamlit/config.toml             Streamlit settings
   requirements.txt
 ```
+
+Local-only files (gitignored): `.env`, `sk-jobs-pipeline/data/` (postings, resumes and pairs created by the commands below), and model weights (`*.gguf`, `*.safetensors`, the LoRA zip), which are attached to GitHub Releases instead.
 
 ## How it runs
 
@@ -203,12 +210,21 @@ Each result also shows the closing date and the words that contributed most to i
 
 Limits: the page ranks by vocabulary overlap, not by whether the applicant qualifies. The skill list is a curated keyword list, not the fine-tuned model. Uploaded resumes are read in memory and not stored.
 
+## Analyses
+
+`analysis/dashboard_analyses.py` reproduces the research questions in the capstone proposal (RQ1–RQ5). It reads the public JSON files, so it needs no database access. Output tables and limits are in [analysis/README.md](analysis/README.md).
+
+## Power BI
+
+`powerbi/` holds the export script and the measures for a Power BI version of the dashboard. It reads the published JSON directly. The `.pbix` file is built in Power BI Desktop, which runs on Windows only, so it is not in the repo. Setup steps are in [powerbi/README.md](powerbi/README.md).
+
 ## Roadmap
 
 - [x] Daily scrape of nine sources into MongoDB Atlas
 - [x] Profiling, skill extraction and EDA
 - [x] Fine-tuned local LLM with a per-field bias check
-- [ ] Compare the fine-tuned model with an online LLM on the same held-out postings
-- [ ] Resume-to-job matcher
+- [x] Compare the fine-tuned model with an online LLM on the same held-out postings (`Models/Model_Comparison.ipynb`)
+- [x] Resume-to-job matcher: TF-IDF baseline, options, evaluation and Streamlit page (fine-tuned model not yet used on resumes)
+- [x] Power BI dashboard export (`powerbi/`)
 - [x] Dashboard (GitHub Pages)
 - [ ] Run profiling and NLP automatically after each scrape
