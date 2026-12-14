@@ -2,6 +2,42 @@
 
 Full write-up: `claude/resume-matcher-writeup.md` in the project. This file has the numbers and limits.
 
+## Definitions and settings
+
+**TF-IDF baseline (`sk-jobs-pipeline/matcher/matcher.py`)**
+
+| Setting | Value | Meaning |
+|---|---|---|
+| Text per posting | title + description | The posting text the vectorizer reads. |
+| Text per resume | resume text | Added to the corpus and scored against every posting. |
+| `stop_words` | "english" | Common English words (the, and, of) are ignored. |
+| `sublinear_tf` | True | Term counts are replaced by 1 + log(count), so repeated words count less. |
+| `ngram_range` | (1, 2) | Single words and two-word phrases both count as terms. |
+| `max_df` | 1.0 (off) | Words in more than this share of postings are ignored. The option tested is 0.3 (30%). |
+| `min_df` | 1 (sklearn default) | A term must appear in at least one document. |
+| Weighting and norm | TF-IDF, L2 norm | sklearn defaults. Vectors are length-normalised, so the score is a cosine similarity between 0 and 1. |
+| `fit_on` | the postings being ranked | The word frequencies (IDF) come from the postings. |
+| `TOKEN` (title boost only) | `[a-z][a-z+#.]{2,}` | Words of 3 or more letters, allowing +, #, and dots (for example C++ or node.js). |
+| `--top N` | 20 by default | Length of the ranked list. The evaluation uses the top 10. |
+| `--balance` | off | Within each job family, scores are rescaled to 0–1 before the global ranking. |
+| `--cap N` | none by default | At most N results from any one employer in the top list. |
+| `title_boost` | 0 (off); option tested 0.1 | Adds 0.1 times the share of title words that also appear in the resume. |
+
+**Evaluation (`matcher/evaluate.py`)**
+
+| Measure | Value | Meaning |
+|---|---|---|
+| Labels | 0–3 | Fit scale from the labeling guide. 0 is a poor fit and 3 a strong fit. |
+| Relevant | score 2 or 3 | Used for MRR and precision. |
+| `nDCG@10` | k = 10 | Ranking quality over the top 10, using the 0–3 label as the gain. 1 is a perfect ordering. |
+| `MRR` | 0 to 1 | Average of 1 divided by the rank of the first relevant result. |
+| `P@5`, `P@10` | 0 to 1 | Share of the top 5 or top 10 results that are relevant. |
+| Bootstrap | 2,000 resamples, seed 0 | Resumes are resampled to build the 95% confidence interval (2.5th to 97.5th percentile). |
+| Resumes | 30 | 84 synthetic resumes (7 families × 3 levels × 4). 30 were stratified by family for labelling. |
+| Pairs | 300 | 30 resumes × top 10 TF-IDF candidates. |
+| Excerpt | 420 characters | Keyword-filtered text shown to the labeller. Requirements past the cut may be missed. |
+| Raters | 1 | All 300 labels were scored by one rater; agreement was not measured. |
+
 ## Setup
 - Postings: 2,322 open postings exported from MongoDB Atlas (`sk_jobs.postings`); the page removes repeats, leaving 2,235.
 - Resumes: 84 synthetic resumes (7 families × 3 levels × 4), generated from a seeded script. Templated and cleaner than real resumes.
