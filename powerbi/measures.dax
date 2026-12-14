@@ -1,0 +1,48 @@
+// Power BI measures for the Saskatchewan job market report, matching the built .pbix.
+// Create them on fact_postings (Home > New measure). Set pay to Decimal number first.
+
+Postings = COUNTROWS ( fact_postings )
+
+Open postings = CALCULATE ( [Postings], fact_postings[status] = "open" )
+
+Closed postings = CALCULATE ( [Postings], fact_postings[status] = "closed" )
+
+Median hourly pay = MEDIAN ( fact_postings[pay] )
+
+Pay P25 = PERCENTILE.INC ( fact_postings[pay], 0.25 )
+
+Pay P75 = PERCENTILE.INC ( fact_postings[pay], 0.75 )
+
+Pay coverage =
+DIVIDE ( CALCULATE ( [Postings], NOT ISBLANK ( fact_postings[pay] ) ), [Postings] )
+
+// Denominator for skill share: postings with any skill tag, ignoring the skill on the axis.
+Tagged postings =
+CALCULATE (
+    DISTINCTCOUNT ( bridge_posting_skill[posting_id] ),
+    REMOVEFILTERS ( bridge_posting_skill[skill_name] )
+)
+
+// Share of tagged postings that carry the skill on the axis. Format as percentage.
+Skill share =
+DIVIDE ( DISTINCTCOUNT ( bridge_posting_skill[posting_id] ), [Tagged postings] )
+
+Skill postings = DISTINCTCOUNT ( bridge_posting_skill[posting_id] )
+
+// Average days a closed posting stayed listed (closed_date minus first_seen).
+Avg days listed =
+AVERAGEX (
+    FILTER ( fact_postings, fact_postings[status] = "closed" ),
+    DATEDIFF ( fact_postings[first_seen], fact_postings[closed_date], DAY )
+)
+
+// Open postings closing in the next 14 days.
+Closing in 14 days =
+CALCULATE (
+    [Open postings],
+    fact_postings[closing_date] >= TODAY (),
+    fact_postings[closing_date] <= TODAY () + 14
+)
+
+// Pay premium is not a measure here: pay differences are associations and are reported
+// from the Python analysis (analysis/dashboard_analyses.py), not from a DAX comparison.
